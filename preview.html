@@ -726,23 +726,8 @@ button.review-author:focus-visible { outline: 2px solid var(--primary); outline-
 .is-popping-l { animation: sturcy-pop-l .28s cubic-bezier(.3, .7, .4, 1.4); }
 @keyframes sturcy-count { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
 .vote .is-bumping { display: inline-block; animation: sturcy-count .22s ease-out; }
-/* View Transitions API: passaggio tra schermate (avanti da destra, indietro da sinistra; tab senza animazione) */
-.screen:not([hidden]) { view-transition-name: sturcy-screen; }
-.screen:not([hidden]) + .detail-top { view-transition-name: sturcy-topbar; }
-::view-transition-old(root), ::view-transition-new(root), ::view-transition-group(sturcy-screen) { animation: none; }
-::view-transition-group(sturcy-screen) { overflow: clip; }   /* la schermata scorre solo dentro il telefono */
-@keyframes vt-in-right  { from { transform: translateX(40px); opacity: 0; } }
-@keyframes vt-in-left   { from { transform: translateX(-40px); opacity: 0; } }
-@keyframes vt-out-left  { to { opacity: 0; } }
-@keyframes vt-out-right { to { opacity: 0; } }
-html[data-nav="forward"]::view-transition-new(sturcy-screen), html[data-nav="forward"]::view-transition-new(sturcy-topbar) { animation: vt-in-right .26s ease-out .06s both; }
-html[data-nav="forward"]::view-transition-old(sturcy-screen), html[data-nav="forward"]::view-transition-old(sturcy-topbar) { animation: vt-out-left .12s ease-out both; }   /* la vecchia sparisce subito: nessuna sovrapposizione */
-html[data-nav="back"]::view-transition-new(sturcy-screen), html[data-nav="back"]::view-transition-new(sturcy-topbar) { animation: vt-in-left .26s ease-out .06s both; }
-html[data-nav="back"]::view-transition-old(sturcy-screen), html[data-nav="back"]::view-transition-old(sturcy-topbar) { animation: vt-out-right .12s ease-out both; }
-html[data-nav="none"]::view-transition-old(*), html[data-nav="none"]::view-transition-new(*), html[data-nav="none"]::view-transition-group(*) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .like.is-popping, .vote-icon.is-popping, .vote .is-bumping, .is-popping, .is-popping-m, .is-popping-l { animation: none; }
-  ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation: none !important; }
 }
 
 .card-info { width: 253px; display: flex; flex-direction: column; gap: var(--space-s); }
@@ -2038,17 +2023,7 @@ function animateBadges() {
 // Profondità delle schermate: le tab della barra in basso sono il livello 0.
 const VIEW_DEPTH = { "risultati": 1, "mie-case": 1, "mie-recensioni": 1, "dettaglio": 2, "galleria": 3, "mappa": 3, "utente": 3 };
 const viewDepth = (v) => (v === "aggiungi" && editingId) ? 3 : (VIEW_DEPTH[v] || 0);
-const route = () => {
-  const target = location.hash.slice(1) || "home";
-  const from = currentView;
-  if (!from || !document.startViewTransition || reduceMotion()) { show(target); return; }
-  // View Transitions API: avanti entra da destra, indietro da sinistra, tra le tab nessuna animazione.
-  document.startViewTransition(() => {
-    show(target);
-    const a = viewDepth(from), b = viewDepth(currentView);
-    document.documentElement.dataset.nav = from === currentView || a === b ? "none" : b > a ? "forward" : "back";
-  });
-};
+const route = () => show(location.hash.slice(1) || "home");
 window.addEventListener("hashchange", route);
 route();
 
