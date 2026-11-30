@@ -1,0 +1,2228 @@
+<title>Sturcy Home</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+<style>
+/* Layout: schermo telefono 402×874 dal frame Figma "Home"; su desktop è centrato in una cornice, su telefono occupa tutto lo schermo. */
+/* Token presi dalle variabili Figma (nomi normalizzati). Design a tema singolo (chiaro), come in Figma. */
+:root {
+  /* colori */
+  --primary: #2a4637;               /* base color/Primary/primary */
+  --on-surface: #2a4637;            /* surface/on surface */
+  --secondary: #ff7dc3;             /* base color/Secondary/secondary */
+  --on-secondary: #000000;          /* base color/Secondary/on secondary */
+  --surface: #fcf8f5;               /* surface/surface */
+  --surface-container-disabled: #f0dfe8; /* surface/surface\container disabled */
+  --outline-variant: #dddccf;       /* bordo navigation bar (valore senza token in Figma) */
+  --surface-container: #dfe3c3;       /* surface/surface-container */
+  --secondary-container: #ffc4e0;     /* base color/Secondary/secondary-container */
+  --on-primary: #fcf8f5;              /* base color/Primary/on-primary */
+  --primary-container: #bbc77c;      /* base color/Primary/primary-container */
+  --on-primary-container: #2a4637;   /* base color/Primary/on-primary-container */
+  --on-surface-variant: #647367;
+  --surface-scrim: rgba(0, 0, 0, .5);    /* surface/surface scrim (#00000080) */
+  --tertiary: #fcf8f5;                   /* base color/tertiary/tertiary color */
+  --button-small-w: 132px;               /* SIZE BUTTON/Button small W */
+  --button-small-h: 38px;                /* SIZE BUTTON/Button small H */
+  --button-medium-w: 300px;              /* SIZE BUTTON/Button medium W */
+  --button-medium-h: 56px;               /* SIZE BUTTON/Button medium h */
+  --button-big-w: 360px;                 /* SIZE BUTTON/Button big W */
+  --button-big-h: 56px;                  /* SIZE BUTTON/Button big h */
+  --error: #dd0000;                      /* status/error */
+  --card-width: 360px;                   /* Card size/width */
+  --on-surface-container-disabled: #4e4e4e; /* surface/on surface\container disabled */    /* testo secondario stato vuoto (valore senza token in Figma) */
+  --backdrop: #e7e3dc;              /* sfondo dietro la cornice, solo desktop */
+
+  /* spaziature e raggi */
+  --space-s: 5px;    /* Spacing/small */
+  --space-m: 10px;   /* Spacing/medium */
+  --space-l: 20px;   /* Spacing/large */
+  --radius: 25px;    /* Radius/default */
+  --gutter: 21px;    /* margine laterale delle schermate */
+
+  /* dimensioni */
+  --icon-btn-w: 43px;  /* SIZE ICON BUTTON/icon button medium W */
+  --icon-btn-h: 29px;  /* SIZE ICON BUTTON/icon button medium H */
+  --field-h: 56px;     /* SIZE BUTTON/Button medium h */
+  --image-w: 285px;    /* IMAGE/medium W */
+  --image-h: 165px;    /* IMAGE/medium H */
+
+  /* tipografia */
+  --font: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-status: "Helvetica Rounded", ui-rounded, -apple-system, system-ui, sans-serif;
+
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--backdrop);
+  color: var(--primary);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: none; display: block; }
+[hidden] { display: none !important; }
+button, input, textarea { font: inherit; color: inherit; }
+
+/* Stili di testo (Figma text styles) */
+.t-title-bold   { font-weight: 700; font-size: 28px; line-height: 30px; letter-spacing: 0; }
+.t-title-medium { font-weight: 700; font-size: 22px; line-height: normal; letter-spacing: -0.02em; }
+.t-title-small  { font-weight: 700; font-size: 17px; line-height: normal; letter-spacing: -0.02em; }
+.t-body-large   { font-weight: 400; font-size: 17px; line-height: normal; letter-spacing: -0.02em; }
+.t-body-medium  { font-weight: 400; font-size: 16px; line-height: normal; letter-spacing: -0.02em; }
+.t-body-small   { font-weight: 400; font-size: 14px; line-height: normal; letter-spacing: -0.02em; }
+.t-label-medium { font-weight: 400; font-size: 13px; line-height: normal; letter-spacing: -0.04em; }
+.t-label-small  { font-weight: 400; font-size: 11px; line-height: normal; letter-spacing: 0; }
+.t-label-large  { font-weight: 600; font-size: 16px; line-height: 16px; letter-spacing: -0.02em; }
+
+/* ---------- Cornice telefono ---------- */
+.stage {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding-block: 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.phone {
+  position: relative;
+  width: 402px;
+  height: 874px;
+  background: var(--surface);
+  border-radius: 48px;
+  overflow: hidden;
+  box-shadow: 0 0 0 10px #1d2b24, 0 30px 60px rgba(42, 70, 55, .25);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Status bar (componente "system") */
+.status-bar {
+  flex: none;
+  height: 47px;
+  padding: 20px 27px 0 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.status-bar time { font-family: var(--font-status); font-weight: 700; font-size: 16px; line-height: 1.5; color: #000; }
+.status-icons { position: relative; width: 42.6px; height: 20px; }
+.status-icons span { position: absolute; top: 0; background: #000; mask-repeat: no-repeat; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; -webkit-mask-size: 100% 100%; }
+.icon-5g { left: 0; width: 19.657px; height: 19px; mask-image: url("assets/5g.png"); -webkit-mask-image: url("assets/5g.png"); }
+.icon-battery { left: 21.84px; width: 20.749px; height: 20px; mask-image: url("assets/battery.png"); -webkit-mask-image: url("assets/battery.png"); }
+
+/* Area scorrevole (MainContent parte a y=85) */
+.screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 38px 0 24px var(--gutter);
+}
+.screen::-webkit-scrollbar { display: none; }
+
+.main { display: flex; flex-direction: column; gap: var(--space-l); }
+
+/* Header ricerca */
+.welcome { display: flex; flex-direction: column; gap: var(--space-s); padding-right: var(--gutter); }
+.welcome h1, .welcome p { margin: 0; }
+
+.search {
+  width: 360px;
+  max-width: calc(100% - var(--gutter));
+  height: var(--field-h);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-m);
+  border: 2px solid var(--on-surface);
+  border-radius: var(--radius);
+  background: transparent;
+}
+/* niente contorno rosa quando si tocca un campo per scrivere */
+input, textarea, label, .search { -webkit-tap-highlight-color: transparent; }
+/* il testo suggerito (es. "Inserisci numero di bagni") sparisce appena tocchi il campo */
+input:focus::placeholder, textarea:focus::placeholder { color: transparent !important; opacity: 0 !important; }
+.search img { width: var(--icon-btn-w); height: var(--icon-btn-h); flex: none; }
+.search input {
+  flex: 1; min-width: 0;
+  border: 0; outline: 0; background: transparent;
+  color: var(--primary);
+}
+.search input::placeholder { color: var(--primary); opacity: 1; }
+
+/* Caroselli città */
+.city { display: flex; flex-direction: column; gap: var(--space-s); }
+.city h2 { margin: 0; }
+.carousel {
+  display: flex;
+  gap: var(--space-l);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 0;
+  padding-right: var(--gutter);
+  scrollbar-width: none;
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+}
+.carousel::-webkit-scrollbar { display: none; }
+
+/* PropertyCard */
+.card { flex: none; width: var(--image-w); scroll-snap-align: start; display: flex; flex-direction: column; }
+.card-media {
+  position: relative;
+  width: var(--image-w);
+  height: var(--image-h);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+/* Foto: riempiono sempre il riquadro senza deformarsi (object-fit: cover).
+   --pos riprende l'inquadratura scelta in Figma, --zoom ingrandisce leggermente per non mostrare bordi o tagli. */
+.photo-fit {
+  position: absolute; inset: 0; width: 100%; height: 100%; max-width: none;
+  object-fit: cover; object-position: var(--pos, 50% 50%);
+  transform: scale(var(--zoom, 1.04)); transform-origin: var(--pos, 50% 50%);
+}
+.card-link { position: absolute; inset: 0; display: block; text-decoration: none; color: inherit; border-radius: var(--radius); overflow: hidden; }
+
+/* PropertyCard larga (schermata Preferiti): immagine 360×160, cuore a 10px dal bordo */
+.screen--padded { padding-right: var(--gutter); }
+.fav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-l); }
+.card--wide { width: 100%; }
+.card--wide .card-media { width: 100%; height: 160px; }
+.card--wide .like { right: 10px; }
+/* Tutte le PropertyCard: foto alta 160 + 5px di stacco, poi il titolo (card alta 238).
+   In Figma la foto della card piccola è 165 e sborda di 5px dal suo contenitore da 160: qui si segue il contenitore. */
+.card:not(.card--wide) .card-media { height: 160px; }
+.card .card-info { margin-top: var(--space-s); }
+.fav-empty[hidden] { display: none; }
+
+/* Schermata Badge (Figma: Badges) — componente MissionBadgeCard */
+.badge-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-l); }
+.badge-card {
+  height: 110px;
+  display: flex; align-items: center; justify-content: center; gap: var(--space-l);
+  padding-block: var(--space-m);
+  border-radius: var(--radius);
+  background: var(--secondary-container);
+  color: var(--primary);
+  transition: background-color .3s ease;
+}
+.badge-card.is-unlocked { background: var(--surface-container); }
+.badge-card > img { width: 65px; height: 65px; flex: none; }
+.badge-details { width: 240px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-s); }
+.badge-details p { margin: 0; }
+.badge-head { display: flex; align-items: center; justify-content: space-between; white-space: nowrap; }
+.badge-head h2 { margin: 0; }
+.badge-progress { display: flex; align-items: center; gap: 8px; }
+.progress-bar { position: relative; width: 90px; height: 5px; border-radius: 5px; background: var(--on-primary); overflow: hidden; }
+.progress-bar span { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--primary); transition: width .3s ease; }
+.badge-progress .t-label-small { width: 19px; text-align: center; white-space: nowrap; }
+.badge-info { margin: 0; padding: var(--space-m) 0; }
+
+/* Schermata Profilo (Figma: PersonalProfile) */
+.profile-head { display: flex; flex-direction: column; gap: var(--space-m); }
+.profile-head h1 { margin: 0; white-space: nowrap; }
+.identity { display: flex; align-items: center; justify-content: space-between; }
+.identity-main { display: flex; align-items: center; min-width: 0; }
+.avatar-wrap { padding: var(--space-m) var(--space-m) var(--space-m) 0; flex: none; }
+.avatar {
+  width: 60px; height: 60px; border-radius: 72px;
+  display: grid; place-items: center;
+  background: var(--primary); color: var(--on-primary);
+}
+.account { width: 185px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.account p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.edit-btn {
+  flex: none; width: 63px; padding: var(--space-m) var(--space-m) var(--space-m) 0;
+  display: flex; justify-content: flex-end; align-items: center;
+  border: 0; background: none; cursor: pointer; border-radius: var(--radius);
+}
+.edit-btn img { width: var(--icon-btn-w); height: var(--icon-btn-h); }
+.edit-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+.info-card {
+  height: 261px;
+  display: flex; flex-direction: column; justify-content: center; gap: var(--space-l);
+  padding: var(--space-l);
+  border-radius: var(--radius);
+  background: var(--surface-container);
+  color: var(--primary);
+}
+.info-card h2 { margin: 0; }
+/* Titolo della card con la penna a destra (Figma: title, pl 21 / pr 16 dentro la card) */
+.info-head { display: flex; align-items: center; justify-content: space-between; height: 29px; margin: 0 -4px 0 1px; }
+.info-head .info-edit { width: var(--icon-btn-w); height: var(--icon-btn-h); padding: 0; }
+.info-card dl { margin: 0; display: flex; flex-direction: column; gap: var(--space-m); }
+.info-card dl div { display: flex; justify-content: space-between; gap: var(--space-m); white-space: nowrap; line-height: 24px; }   /* righe alte 24px come in Figma (Poppins 16) */
+.info-card dt, .info-card dd { margin: 0; }
+.info-card dd { overflow: hidden; text-overflow: ellipsis; }
+/* Modalità modifica: la card cresce per contenere i campi */
+.info-card.is-editing { height: auto; justify-content: flex-start; align-items: center; }
+/* in modifica titolo e penna restano esattamente dove sono a card chiusa (titolo a x 21, y 26 dalla card) */
+.info-card.is-editing .info-head { align-self: stretch; margin-top: 6px; }
+.info-form { width: var(--button-medium-w); max-width: 100%; display: flex; flex-direction: column; gap: var(--space-m); }   /* Text input: 300 centrato */
+.info-form[hidden] { display: none; }
+.info-field { display: flex; flex-direction: column; gap: var(--space-s); }
+.info-field label { height: 18px; color: var(--primary); }
+.info-error { margin: 0; color: var(--error); }
+.info-actions { display: flex; justify-content: center; gap: 23px; margin-top: var(--space-m); }   /* Figma: due Button small centrati, 23px tra loro, 20px sotto i campi */
+.info-actions .info-save { margin-top: 0; align-self: auto; }
+.edit-btn[aria-pressed="true"] img { background: var(--secondary); border-radius: var(--radius); }
+
+/* Riepilogo (Figma: SummarySection → ProfileSectionCard 360×90) */
+.summary { display: flex; flex-direction: column; gap: var(--space-m); }
+.summary h2 { margin: 0; height: 30px; color: var(--primary); }
+.summary-card {
+  width: 100%; height: 90px;
+  display: flex; flex-direction: column; justify-content: center; gap: var(--space-m);
+  padding: var(--space-l); border: 0; border-radius: var(--radius);
+  background: var(--surface-container); color: var(--primary);
+  font: inherit; text-align: left; cursor: pointer; transition: transform .1s ease;
+}
+.summary-card:active { transform: scale(.97); }
+.summary-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.summary-head { display: flex; align-items: center; justify-content: space-between; height: 29px; margin-right: -7px; }
+.summary-head img { width: var(--icon-btn-w); height: var(--icon-btn-h); flex: none; }
+.summary-card > span { display: block; }
+.summary-card > .summary-head { display: flex; }
+
+.contrib { display: flex; justify-content: center; gap: var(--space-l); }
+.contrib-card {
+  width: 170px; height: 77px; flex: 0 1 170px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: var(--space-l);
+  border-radius: var(--radius);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  text-align: center;
+}
+.contrib-card p { margin: 0; white-space: nowrap; }
+/* PersonalProfile ("Il tuo angolo"): card contribute rosa — base color/Secondary/secondary + on secondary */
+.contrib-card--secondary { background: var(--secondary); color: var(--on-secondary); }
+button.contrib-card { border: 0; font: inherit; cursor: pointer; transition: transform .1s ease; }
+button.contrib-card:disabled { cursor: default; }   /* stesso aspetto della card normale, ma non cliccabile */
+button.contrib-card:not(:disabled):active { transform: scale(.97); }
+button.contrib-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* Azioni sulla tua casa nel dettaglio */
+.owner-actions { display: flex; justify-content: space-between; }
+.my-homes-empty .submit-btn { width: auto; align-self: stretch; margin-top: var(--space-m); }
+
+/* ---------- Profilo pubblico (Figma: PublicProfile) ---------- */
+.public { display: flex; flex-direction: column; gap: var(--space-l); padding-right: var(--gutter); }
+.public h1, .public h2, .public p { margin: 0; }
+.public-head { display: flex; flex-direction: column; gap: var(--space-m); }
+.public-id { display: flex; align-items: center; gap: var(--space-s); }
+.public-id .account { gap: var(--space-s); }
+.earned { display: flex; flex-direction: column; gap: 15px; }
+.earned h2 { height: 23px; }
+.earned-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-m); }
+/* Come in Figma: mascotte 65 + 20 + testo 256 = 341px centrati nella card da 360 */
+.earned-card { height: 110px; display: flex; align-items: center; justify-content: center; gap: var(--space-l); padding: var(--space-l) 0; border-radius: var(--radius); background: var(--surface-container); color: var(--primary); }
+.earned-card > img { width: 65px; height: 65px; flex: none; }
+.earned-card > div { width: 256px; flex: none; display: flex; flex-direction: column; justify-content: center; gap: var(--space-s); }
+.earned-card p { white-space: nowrap; }
+.public .contrib { gap: 19px; }
+
+/* ---------- Aggiungi casa (Figma: AddPropertyStep1 / AddPropertyStep2) ---------- */
+#cities { display: flex; flex-direction: column; gap: var(--space-l); }
+
+/* ---------- Ricerca (Figma: SearchModalCard) ---------- */
+.search-open { cursor: pointer; color: var(--primary); text-align: left; }
+.search-open:focus { outline: none; }
+.search-modal { position: absolute; inset: 0; z-index: 5; display: grid; place-items: start center; padding-top: 142.5px; }
+.search-modal[hidden] { display: none; }
+.scrim { position: absolute; inset: 0; background: var(--surface-scrim); }
+
+/* Componente BUTTON di Figma, con le sue tre varianti */
+.btn {
+  height: var(--button-small-h); padding: 0 10px; border: 0; border-radius: var(--radius); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease, transform .1s ease;
+}
+.btn--small { width: var(--button-small-w); }
+.btn--active    { background: var(--secondary);                  color: var(--on-secondary); }                     /* ButtonActive */
+.btn--disactive { background: var(--secondary-container);        color: var(--on-secondary-container, var(--primary)); } /* ButtonDisactive */
+.btn--disabled  { background: var(--surface-container-disabled); color: var(--on-surface-container-disabled); cursor: default; } /* ButtonDisabled */
+.btn:not(.btn--disabled):active { transform: scale(.97); }
+.btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.search-card {
+  position: relative; width: var(--card-width); max-width: calc(100% - 2 * var(--gutter)); min-height: 438px;
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-m);
+  padding: var(--space-l); border-radius: var(--radius);
+  background: var(--primary-container); color: var(--on-primary-container);
+  animation: modal-in .2s ease;
+}
+@keyframes modal-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .search-card { animation: none; } }
+.search-head { width: 306px; max-width: 100%; display: flex; flex-direction: column; align-items: flex-end; }
+.search-close { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 22px; }
+.search-close img { width: 24px; height: 24px; }
+.search-close:focus-visible { outline: 2px solid var(--primary); }
+.search-head h2 { margin: 0; width: 284px; max-width: 100%; align-self: center; text-align: center; }
+.search-input-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.search-mascot { width: 234px; height: 65px; margin-bottom: -13px; max-width: none; }
+.search-field {
+  position: relative; width: var(--button-medium-w); max-width: 100%; height: var(--button-medium-h); display: flex; align-items: center; padding: 0 var(--space-m);
+  border: 2px solid var(--primary); border-radius: var(--radius); background: transparent; cursor: text;
+}
+/* SearchBar (Figma 389:2855): empty = trasparente con bordo; focus e filled = surface-container con bordo */
+.search-field:focus-within, .search-field:has(input:not(:placeholder-shown)) { background: var(--surface-container); }
+.search-field img { width: 43px; height: 29px; flex: none; }
+.search-field input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--primary); caret-color: var(--primary); }
+.search-field input::placeholder { color: var(--primary); opacity: 1; }
+.search-field input:focus::placeholder { color: transparent; }   /* SearchModalTyping: resta solo il cursore */
+.suggested { width: 283px; max-width: 100%; display: flex; flex-direction: column; gap: var(--space-m); }
+.suggested h3 { margin: 0; font-size: 19px; font-weight: 700; line-height: normal; color: var(--primary); }
+.chips { display: grid; grid-template-columns: repeat(2, var(--button-small-w)); column-gap: var(--space-l); row-gap: var(--space-m); }
+.chip[aria-pressed="true"] { background: var(--secondary); color: var(--on-secondary); }   /* città scelta → ButtonActive */
+.search-go { align-self: flex-end; margin-top: var(--space-m); }
+@media (max-width: 380px) { .chips { grid-template-columns: 1fr 1fr; column-gap: var(--space-m); } }
+@media (max-width: 500px) { .search-modal { padding-top: calc(env(safe-area-inset-top, 0px) + 96px); } }
+/* ---------- Risultati (Figma: SearchResults / SearchEmpty) ---------- */
+.results { display: flex; flex-direction: column; gap: var(--space-l); padding: 0 var(--gutter) 0 0; min-height: calc(100% - 42px); }
+.results h1, .results p { margin: 0; }
+.results-head { display: flex; flex-direction: column; gap: var(--space-s); }
+.results-title { display: flex; align-items: center; justify-content: space-between; gap: var(--space-m); }
+.results-count { font-size: 12px; color: var(--on-surface-variant); white-space: nowrap; }
+.results.is-empty { justify-content: center; padding-top: 24px; }
+.results-count--primary { color: var(--primary); }
+/* Le mie recensioni: card recensione con la casa a cui si riferisce */
+.my-review { display: flex; flex-direction: column; gap: var(--space-s); }
+.my-review-home { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 2px; border-radius: 12px; }
+.my-review-home:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+.my-review .review-card { cursor: pointer; min-height: 0; padding: var(--space-l); }
+/* Card di conferma */
+/* Figma: DeleteConfirmationModal — 360×277, primary-container, testo centrato, due ButtonActive */
+.confirm-modal { place-items: center; padding-top: 0; }
+.confirm-card {
+  position: relative; width: var(--card-width); max-width: calc(100% - 2 * var(--gutter)); min-height: 277px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-l);
+  padding: var(--space-l); border-radius: var(--radius);
+  background: var(--primary-container); color: var(--on-primary-container); text-align: center;
+  animation: modal-in .2s ease;
+}
+@media (prefers-reduced-motion: reduce) { .confirm-card { animation: none; } }
+.confirm-text { width: 300px; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--space-m); }
+.confirm-text h2, .confirm-text p { margin: 0; }
+.confirm-text p { width: 304px; max-width: 100%; }
+.confirm-actions { width: 300px; max-width: 100%; display: flex; justify-content: center; gap: 37px; }
+@media (max-width: 360px) { .confirm-actions { gap: var(--space-m); } }   /* AddedProperties: contatore in verde scuro */
+.add { display: flex; flex-direction: column; gap: var(--space-m); }
+.add > *:not(.photo-list) { margin-right: var(--gutter); }
+.add h1, .add h2, .add p { margin: 0; }
+.add-title { display: flex; flex-direction: column; gap: var(--space-s); }
+.uploader { display: flex; flex-direction: column; gap: var(--space-l); margin-right: 0 !important; }
+.upload-btn {
+  position: relative; height: 56px; margin-right: var(--gutter);
+  display: flex; align-items: center; gap: var(--space-m); padding: 16px;
+  border: 1px dashed var(--primary); border-radius: 38px; color: var(--primary); cursor: pointer;
+}
+.upload-btn:focus-within { outline: none; }
+.upload-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload-btn .cam { width: 24px; height: 24px; display: grid; place-items: center; flex: none; }
+.upload-btn .cam img { width: 20px; height: 17px; }
+.photo-list { list-style: none; margin: 0; padding: 0 var(--gutter) 0 0; display: flex; gap: var(--space-m); overflow-x: auto; scrollbar-width: none; }
+.photo-list::-webkit-scrollbar { display: none; }
+.photo-list:empty { display: none; }
+.photo-item { position: relative; flex: none; width: 180px; height: 100px; border-radius: var(--radius); overflow: hidden; }
+.photo-remove {
+  position: absolute; top: 10px; right: 10px; width: 21.5px; height: 14.5px; padding: 0; border: 0; cursor: pointer;
+  display: grid; place-items: center; border-radius: 12.5px; background: var(--secondary);
+}
+.photo-remove::after { content: ""; position: absolute; inset: -10px -8px; }
+.photo-remove img { width: 12.5px; height: 12.5px; }
+.photo-remove:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.add-info { display: flex; flex-direction: column; gap: var(--space-m); }
+.add-info h2 { height: 30px; }
+.field { display: flex; flex-direction: column; gap: var(--space-s); }
+.field label { height: 18px; color: var(--primary); }
+/* InputField (Figma 357:2084), 5 varianti, tutte con bordo 2px:
+   active   = vuoto: fondo surface, bordo primary, testo segnaposto #4e4e4e
+   focus    = mentre scrivi: fondo surface-container, bordo primary, resta solo il cursore
+   filled   = compilato: fondo surface-container, bordo primary, testo primary
+   disabled = fondo surface\container disabled, bordo primary, testo #4e4e4e
+   error    = fondo surface, bordo status/error
+   Il testo parte a 36px dal bordo (riquadro testo 288px centrato in 360px). */
+.field input, .info-field input {
+  height: var(--button-big-h); width: 100%; max-width: var(--button-big-w); padding: 10px 34px;
+  border: 2px solid var(--primary); border-radius: var(--radius);
+  background: var(--surface); color: var(--primary); caret-color: var(--primary);
+}
+.field input::placeholder, .info-field input::placeholder { color: var(--on-surface-container-disabled); opacity: 1; }
+.field input:focus, .info-field input:focus,
+.field input:not(:placeholder-shown), .info-field input:not(:placeholder-shown) {
+  outline: none; border-color: var(--primary); background: var(--surface-container); color: var(--primary);
+}
+/* Dati personali: stessi stati dell'InputField; compilato = Filled (fondo surface-container, bordo e testo primary) */
+/* Profilo, modifica dati: campi con la misura Button medium (300×56) */
+.info-field input { width: var(--button-medium-w); max-width: 100%; height: var(--button-medium-h); padding: 10px 18px; }   /* Button medium 300×56, testo a 20px dal bordo */
+.field input:disabled, .info-field input:disabled {
+  border-color: var(--primary); background: var(--surface-container-disabled); color: var(--on-surface-container-disabled); cursor: default;
+}
+/* error = dato mancante o non valido: fondo surface, bordo 2px status/error, testo #4e4e4e (Figma 786:2901) */
+.field input[aria-invalid="true"], .info-field input[aria-invalid="true"] {
+  border-color: var(--error); background: var(--surface); color: var(--on-surface-container-disabled);
+}
+.review-input[aria-invalid="true"] { border-color: var(--error); }
+.add-note { color: var(--on-surface-variant); }
+/* Seconda parte: in Figma inizia una schermata dopo; qui continua sotto la nota con 20px di stacco */
+.add-step2 { display: flex; flex-direction: column; gap: var(--space-l); margin-top: var(--space-l); }
+.add-step2 h2 { height: 30px; margin: 0; }
+.add-exp { display: flex; flex-direction: column; gap: var(--space-m); }
+.add-exp .review-input { height: 120px; }
+.score-row .rate-houses { justify-self: start; }
+/* In modifica: "Salva modifiche" e "Elimina casa" affiancati, stessa altezza (56) dei pulsanti grandi */
+.add-actions { display: flex; flex-direction: column; gap: var(--space-m); }
+/* In modifica: "Salva modifiche" e "Elimina casa" come ButtonActive large (Figma 245:2014): 360×56, rosa scuro, uno sotto l'altro */
+.add-actions.is-editing { flex-direction: column; gap: var(--space-m); }
+.add-actions.is-editing .submit-btn {
+  width: 100%; max-width: var(--button-big-w); height: var(--button-medium-h); padding: 0 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--secondary); color: var(--on-secondary);
+}
+/* "Salva modifiche" con qualcosa da completare: ButtonDisabled. "Elimina casa" resta sempre attivo. */
+.add-actions.is-editing #add-publish:disabled {
+  background: var(--surface-container-disabled); color: var(--on-surface-container-disabled); cursor: default;
+}
+
+
+@media (max-width: 380px) {
+  .earned-card { padding: var(--space-l); }
+  .earned-card > div { width: auto; flex: 1; min-width: 0; }
+  .earned-card p { white-space: normal; }
+}
+
+/* ---------- Dettaglio casa (Figma: PropertyDetailScroll 1-2-3, un'unica pagina che scorre) ---------- */
+/* Barra con la freccia indietro: resta fissa in alto mentre il contenuto scorre sotto */
+.detail-top { justify-content: space-between; padding-right: 9px; }   /* top bar Figma: freccia a sinistra, penna a destra (x 350–393) */
+.top-edit { width: var(--icon-btn-w); height: var(--icon-btn-h); padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--radius); position: relative; }
+.top-edit::after { content: ""; position: absolute; inset: -8px -4px; }
+.top-edit img { width: 43px; height: 29px; }
+.top-edit:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+/* La barra con la freccia NON sta nell'area che scorre (nemmeno nel codice): è fissata al telefono, subito sotto la status bar.
+   Così, scorrendo, sopra o intorno alla freccia non si vede mai il contenuto. Il contenuto parte 10px sotto la barra. */
+.screen--detail { padding-top: 48px; }
+/* La barra segue la sua schermata nel codice: visibile solo quando quella schermata è aperta */
+.screen[hidden] + .detail-top { display: none; }
+.detail-top {
+  position: absolute; top: 47px; left: 0; right: 0; z-index: 3;
+  height: 38px; padding: 6px 9px 0 9px;              /* top bar Figma: icone a y 53, freccia a x 9, penna a x 350 */
+  display: flex; align-items: flex-start;
+  background: var(--surface);
+}
+.back-btn { width: var(--icon-btn-w); height: var(--icon-btn-h); padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--radius); }
+.back-btn img { width: 43px; height: 29px; transform: scaleX(-1); } /* in Figma l'icona è specchiata */
+.back-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.detail { display: flex; flex-direction: column; gap: var(--space-l); }
+.detail > *:not(.detail-photos) { margin-right: var(--gutter); }
+.detail h2 { margin: 0; color: var(--primary); }
+.detail p { margin: 0; }
+.d-section { display: flex; flex-direction: column; gap: var(--space-m); }
+
+.d-location { display: flex; flex-direction: column; gap: var(--space-s); }
+.d-location h1 { margin: 0; max-width: 329px; }
+.d-meta { display: flex; align-items: center; gap: var(--space-l); }
+
+.detail-photos { display: flex; gap: var(--space-m); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-right: var(--gutter); list-style: none; margin: 0; padding-left: 0; }
+/* Caroselli a tutta larghezza: la prima foto resta allineata al margine (21px),
+   ma scorrendo le foto escono dal bordo sinistro dello schermo invece di tagliarsi sul margine */
+.carousel, .detail-photos, .photo-list {
+  margin-left: calc(-1 * var(--gutter));
+  padding-left: var(--gutter);
+  scroll-padding-left: var(--gutter);
+}
+.detail-photos::-webkit-scrollbar { display: none; }
+.detail-photos li { flex: none; position: relative; width: var(--image-w); height: var(--image-h); border-radius: var(--radius); overflow: hidden; scroll-snap-align: start; }
+
+.score-list { display: flex; flex-direction: column; gap: var(--space-m); }
+.score-row { display: grid; grid-template-columns: 102px auto 1fr; column-gap: 80px; align-items: center; }
+.score-row > span:first-child { white-space: nowrap; }
+.score-row .t-label-medium { justify-self: end; }
+.houses--plain { width: auto; height: auto; }
+
+.map { position: relative; height: 160px; border-radius: 25px; overflow: hidden; display: grid; place-items: center; }
+.map > img.map-bg { --pos: 54% 37%; --zoom: 1.03; }
+.map > img.map-pin { position: relative; width: 32.5px; height: 32.5px; }
+
+.review-list { display: flex; flex-direction: column; gap: var(--space-m); list-style: none; margin: 0; padding: 0; }
+/* La tua recensione: "x" rosa in alto a destra per eliminarla (stesso stile della "x" delle foto) */
+.review-card { position: relative; }
+/* ReviewCard (Figma 475:3365): Header = Avatar info (274px) + 10px + Deletebutton 43×29 allineato in alto.
+   Il Deletebutton compare solo con hasX = true, cioè sulle recensioni scritte dall'utente. */
+.review-head { display: flex; align-items: flex-start; gap: var(--space-m); }
+.review-head > .review-author { width: 274px; max-width: calc(100% - 46px); flex: none; }   /* come Figma: la X può entrare di 7px nel margine destro */
+.review-delete {
+  position: relative; flex: none; width: var(--icon-btn-w); height: var(--icon-btn-h); padding: 0; border: 0; cursor: pointer;
+  display: grid; place-items: center; background: none; border-radius: var(--radius);
+}
+.review-delete::after { content: ""; position: absolute; inset: -8px 0; }   /* area di tocco 43×45 */
+.review-delete img { width: 43px; height: 29px; }
+.review-delete:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.review-card { min-height: 200px; display: flex; flex-direction: column; justify-content: center; gap: var(--space-m); padding: 14px var(--space-l); border-radius: var(--radius); background: var(--surface-container); color: var(--primary); }
+.review-author { display: flex; align-items: center; gap: var(--space-m); }
+/* Come in Figma: box del nome alto 18px con interlinea automatica (il testo sborda in basso), poi 5px e la data */
+/* Autore cliccabile: apre il profilo pubblico (Figma: PublicProfile) */
+button.review-author { all: unset; display: flex; align-items: center; gap: var(--space-m); cursor: pointer; border-radius: 24px; align-self: flex-start; }
+button.review-author:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+.review-author .t-title-small { height: 18px; line-height: normal; overflow: visible; white-space: nowrap; }
+.avatar-sm { width: 40px; height: 40px; border-radius: 24px; flex: none; display: grid; place-items: center; background: var(--primary); color: var(--on-primary); }
+.review-author > div:last-child { display: flex; flex-direction: column; gap: var(--space-s); min-width: 0; }
+.votes { display: flex; gap: 3px; }
+.vote { width: 101px; height: 29px; display: flex; align-items: center; gap: 3px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--primary); text-align: left; }
+.vote-icon { width: var(--icon-btn-w); height: var(--icon-btn-h); flex: none; display: grid; place-items: center; border-radius: var(--radius); background: var(--surface-container-disabled); transition: background-color .15s ease; }
+.vote-icon img { width: 25px; height: 25px; }
+.vote[aria-pressed="true"] .vote-icon { background: var(--secondary); }
+.vote:focus-visible .vote-icon { outline: 2px solid var(--primary); outline-offset: 2px; }
+.vote:disabled { cursor: default; opacity: .55; }
+.rate-box.is-invalid, .review-input[aria-invalid="true"] { border-color: var(--error); }
+
+.review-form { display: flex; flex-direction: column; gap: var(--space-m); }
+.review-input {
+  width: 100%; height: 110px; resize: none;
+  padding: var(--space-l);
+  border: 1px dashed var(--primary); border-radius: var(--radius);
+  background: var(--surface-container); color: var(--primary);
+}
+.review-input::placeholder { color: var(--primary); opacity: .7; }
+.review-input:focus { outline: none; }
+.rate-box {
+  min-height: 220px; display: flex; flex-direction: column; justify-content: center; gap: var(--space-m);
+  padding: var(--space-l); border: 2px solid var(--primary); border-radius: var(--radius);
+  background: var(--surface-container); color: var(--primary);
+}
+/* Componente RatingSummary (Figma 481:2958): righe 24/24/21/21/24px, gap 10px, casette 12×13 con gap 3px.
+   Il voto cambia solo il riempimento delle icone: dimensioni e posizioni restano fisse. */
+.rate-row { display: flex; align-items: center; justify-content: space-between; height: 24px; flex: none; }
+.rate-row:nth-child(3), .rate-row:nth-child(4) { height: 21px; }
+.rate-row > span { white-space: nowrap; line-height: normal; }
+.rate-houses { display: flex; align-items: center; gap: 3px; padding: .5px; flex: none; }
+.rate-houses button {
+  position: relative; flex: none;
+  width: 12px; height: 13.091px; padding: 0; border: 0; background: none; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+/* area di tocco più grande (circa 15×27px) senza cambiare il layout */
+.rate-houses button::after { content: ""; position: absolute; inset: -7px -1.5px; }
+.rate-houses button img { position: absolute; left: -0.6px; top: -0.6px; width: 13.2px; height: 14.29px; max-width: none; pointer-events: none; }
+.rate-houses button:focus { outline: none; }
+.rate-houses button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 2px; }
+.submit-btn {
+  width: 100%; padding: 20px; border: 0; border-radius: var(--radius); cursor: pointer;
+  background: var(--secondary-container); color: var(--primary);
+  transition: background-color .15s ease;
+}
+.submit-btn.is-ready { background: var(--secondary); }
+.submit-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.locked-card { height: 220px; display: flex; flex-direction: column; justify-content: center; gap: var(--space-m); padding: var(--space-l); border-radius: var(--radius); background: var(--surface-container-disabled); }
+.locked-lines { display: flex; flex-direction: column; gap: 8px; opacity: .4; }
+.locked-lines span { height: 12px; border-radius: 6px; background: var(--on-surface-container-disabled); }
+.locked-msg { display: flex; align-items: center; gap: var(--space-m); color: var(--primary); }
+.locked-msg img { width: 24px; height: 24px; flex: none; }
+.locked-msg p { max-width: 268px; }
+/* LockedReviewCard — stato unlocked: secondary-container, contenuto largo 320 */
+.locked-card--unlocked { background: var(--secondary-container); color: var(--on-secondary-container, var(--primary)); }
+.inciucio { width: 320px; max-width: 100%; display: flex; flex-direction: column; gap: var(--space-m); }
+.inciucio .review-author { display: flex; align-items: center; gap: var(--space-m); }
+.inciucio .review-author > div:last-child { display: flex; flex-direction: column; gap: var(--space-s); }
+.inciucio p { margin: 0; }
+
+/* ---------- Galleria foto (Figma: PhotoGallery) ---------- */
+.detail-photos button { all: unset; position: absolute; inset: 0; cursor: zoom-in; border-radius: var(--radius); }
+.detail-photos button:focus-visible { outline: 3px solid var(--secondary); outline-offset: -3px; }
+.gallery-main { display: flex; flex-direction: column; padding-right: var(--gutter); }
+.gallery-location { display: flex; flex-direction: column; gap: var(--space-s); }
+.gallery-location h1, .gallery-location p { margin: 0; }
+.gallery-location h1 { max-width: 329px; }
+.gallery { margin-top: 130px; display: flex; flex-direction: column; align-items: center; gap: var(--space-l); }
+.gallery-track {
+  width: 100%; height: 306px; display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+  border-radius: 25px; scrollbar-width: none; list-style: none; margin: 0; padding: 0;
+  overscroll-behavior-x: contain;
+}
+.gallery-track::-webkit-scrollbar { display: none; }
+.gallery-track li { flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.gallery-track li { position: relative; overflow: hidden; }
+.dots { display: flex; gap: var(--space-s); }
+.dots button {
+  position: relative; width: 20px; height: 9px; padding: 0; border: 0; border-radius: 20px; cursor: pointer;
+  background: var(--surface-container); transition: background-color .2s ease;
+}
+.dots button::after { content: ""; position: absolute; inset: -10px -2.5px; } /* area di tocco più grande */
+.dots button[aria-current="true"] { background: var(--on-surface); }
+.dots button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.phone.no-nav .nav { display: none; }
+.phone.no-nav .screen { padding-bottom: 0; }
+.phone.no-nav .home-indicator { margin-top: auto; }
+.status-bar, .home-indicator { position: relative; z-index: 2; }
+
+/* ---------- Mappa a tutto schermo (Figma: Map view) ---------- */
+.map-open { all: unset; position: absolute; inset: 0; cursor: pointer; border-radius: 25px; }
+.map-open:focus-visible { outline: 3px solid var(--secondary); outline-offset: -3px; }
+.screen--map { position: absolute; inset: 0; z-index: 1; padding: 0; overflow: hidden; background: #eef0ea; }
+.map-layer { position: absolute; inset: 0; }
+.map-layer iframe { width: 100%; height: 100%; border: 0; display: block; }
+/* Mappa statica trascinabile: usata quando Google Maps non può essere incorporata */
+.map-canvas { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.map-canvas.is-dragging { cursor: grabbing; }
+.map-canvas .map-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.map-canvas .map-world > img:first-child { display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+.map-canvas .map-world .pin { position: absolute; width: 65px; height: 65px; left: 41.7%; top: 50.9%; transform: translate(-50%, -50%) scale(var(--inv, 1)); pointer-events: none; max-width: none; }
+.map-card {
+  position: absolute; left: var(--gutter); right: var(--gutter); top: 62px; z-index: 1;
+  min-height: 110px; padding: 15px 20px;
+  display: flex; flex-direction: column; align-items: flex-end;
+  border-radius: 25px; background: var(--surface-container); color: var(--primary);
+}
+.map-close { width: 24px; height: 24px; padding: 0; margin-bottom: -6px; border: 0; background: none; cursor: pointer; position: relative; }
+.map-close::after { content: ""; position: absolute; inset: -10px; }
+.map-close img { width: 24px; height: 24px; }
+.map-close:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+.map-card-info { width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.map-card-info p { margin: 0; }
+
+
+/* Stato vuoto Preferiti (Figma: FavoritesEmpty): contenuto centrato nell'area tra status bar e navigation bar */
+.screen.is-empty .main { min-height: 100%; justify-content: center; }
+.screen.is-empty { padding-bottom: 0; }
+.fav-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-m); text-align: center; }
+.fav-empty img { width: 195px; height: 195px; }
+.fav-empty h1, .fav-empty p { margin: 0; }
+.fav-empty p { width: 315px; max-width: 100%; color: var(--on-surface-variant); }
+.card-link:focus-visible { outline: 3px solid var(--secondary); outline-offset: -3px; }
+
+.like {
+  position: absolute;
+  top: 10px; right: 20px;
+  width: var(--icon-btn-w); height: var(--icon-btn-h);
+  display: grid; place-items: center;
+  border: 0; padding: 0; cursor: pointer;
+  border-radius: var(--radius);
+  background: var(--surface-container-disabled);
+  transition: background-color .15s ease, transform .15s ease;
+}
+.like img { width: 25px; height: 25px; }
+.like[aria-pressed="true"] { background: var(--secondary); }
+.like:active { transform: scale(.92); }
+.like:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.card-info { width: 253px; display: flex; flex-direction: column; gap: var(--space-s); }
+.card-info h3, .card-info p { margin: 0; }
+.card-info h3 { height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.rating { display: flex; align-items: center; gap: var(--space-l); }
+.rating-bar { display: flex; align-items: center; gap: var(--space-m); }
+.houses { display: flex; align-items: center; gap: 3px; width: 74px; height: 18px; padding: .5px; }
+.houses img { width: 13.2px; height: 14.29px; margin: -0.6px; }
+.score, .count { white-space: nowrap; }
+
+/* Navigation bar */
+.nav {
+  flex: none;
+  height: 65px;
+  border-top: 1px solid var(--outline-variant);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+}
+.nav button {
+  flex: 1;
+  height: 50px;
+  border: 0; background: none; padding: 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  color: var(--on-surface);
+}
+.nav button img { width: var(--icon-btn-w); height: var(--icon-btn-h); }
+.nav button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 12px; }
+
+.home-indicator { flex: none; height: 21px; display: grid; place-items: center; }
+.home-indicator span { width: 153.757px; height: 5.051px; border-radius: 100px; background: var(--on-secondary); }
+
+/* Toast */
+.toast {
+  position: absolute;
+  left: 50%; bottom: 100px;
+  transform: translate(-50%, 8px);
+  max-width: calc(100% - 42px);
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--surface);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.has-action.show { pointer-events: auto; display: flex; align-items: center; gap: var(--space-m); }
+.toast-action { flex: none; padding: 4px 12px; border: 0; border-radius: var(--radius); background: var(--secondary); color: var(--on-secondary); font: inherit; font-weight: 600; cursor: pointer; }
+.toast-action:focus-visible { outline: 2px solid var(--surface); outline-offset: 2px; }
+
+/* Telefono vero: niente cornice né status bar finta */
+@media (max-width: 500px) {
+  body { background: var(--surface); }
+  .stage { padding: 0; display: block; height: 100%; }
+  .phone { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+  .status-bar, .home-indicator { display: none; }
+  .map-card { top: calc(env(safe-area-inset-top, 0px) + 16px); }
+  .screen { padding-top: 24px; }
+  .screen.screen--detail { padding-top: 66px; }
+  .detail-top { top: 0; height: 56px; padding-top: 25px; }
+  .nav { height: auto; min-height: 65px; padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+
+<div class="stage">
+  <div class="phone" id="phone">
+    <header class="status-bar" aria-hidden="true">
+      <time>11:50</time>
+      <div class="status-icons"><span class="icon-5g"></span><span class="icon-battery"></span></div>
+    </header>
+
+    <!-- Schermata Home (Figma: Home) -->
+    <main class="screen" data-view="home">
+      <div class="main">
+        <section aria-label="Benvenuto">
+          <div class="welcome">
+            <h1 class="t-title-bold">La casa, senza sorprese</h1>
+            <p class="t-body-large">Le esperienze di chi ci ha vissuto.</p>
+          </div>
+          <button class="search search-open" id="open-search" type="button" aria-haspopup="dialog" style="margin-top: var(--space-l);">
+            <img src="assets/icon-search.svg" alt="" width="43" height="29">
+            <span class="t-body-medium">Cerca una città</span>
+          </button>
+        </section>
+        <div id="cities"></div>
+      </div>
+    </main>
+
+    <!-- Mappa a tutto schermo (Figma: Map view) -->
+    <main class="screen screen--map" data-view="mappa" hidden>
+      <div class="map-layer" id="map-layer"></div>
+      <section class="map-card" aria-label="Posizione della casa">
+        <button class="map-close" type="button" id="map-close" aria-label="Chiudi mappa"><img src="assets/icon-close.svg" alt="" width="24" height="24"></button>
+        <div class="map-card-info">
+          <p class="t-title-small" id="map-title"></p>
+          <p class="t-body-small" id="map-address"></p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Aggiungi casa: AddPropertyStep1 seguito, scorrendo, da AddPropertyStep2 (Figma) -->
+    <main class="screen" data-view="aggiungi" hidden>
+      <form class="add" id="add-step1" novalidate>
+        <div class="add-title">
+          <h1 class="t-title-bold" id="add-heading">Come è stato viverci?</h1>
+          <p class="t-body-small" id="add-subheading">Aggiungi le informazioni della casa dove hai vissuto ed aiuta altri fuorisede a trovare la loro.</p>
+        </div>
+        <div class="uploader">
+          <label class="upload-btn t-body-medium"><span class="cam"><img src="assets/icon-camera.svg" alt="" width="20" height="17"></span>Aggiungi foto<input type="file" id="add-photos" accept="image/*" multiple aria-label="Aggiungi foto"></label>
+          <ul class="photo-list" id="photo-list" aria-label="Foto aggiunte"></ul>
+        </div>
+        <section class="add-info" aria-labelledby="add-info-title">
+          <h2 class="t-title-medium" id="add-info-title">Informazioni della casa</h2>
+          <div class="field"><label class="t-label-large" for="add-city">Città</label><input class="t-body-medium" id="add-city" name="city" placeholder="Inserisci città" autocomplete="address-level2"></div>
+          <div class="field"><label class="t-label-large" for="add-street">Via e numero civico</label><input class="t-body-medium" id="add-street" name="street" placeholder="Inserisci via e numero civico" autocomplete="street-address"></div>
+          <div class="field"><label class="t-label-large" for="add-baths">Numero di bagni</label><input class="t-body-medium" id="add-baths" name="baths" placeholder="Inserisci numero di bagni" inputmode="numeric" pattern="[0-9]*" maxlength="2"></div>
+          <div class="field"><label class="t-label-large" for="add-rooms">Numero di stanze</label><input class="t-body-medium" id="add-rooms" name="rooms" placeholder="Inserisci numero di stanze" inputmode="numeric" pattern="[0-9]*" maxlength="2"></div>
+        </section>
+        <p class="add-note t-body-small">Controlliamo se l’indirizzo è già presente. Non inserire nomi, recapiti o dati di chi abita qui.</p>
+
+        <!-- Continua scorrendo (Figma: AddPropertyStep2) -->
+        <section class="add-step2" aria-labelledby="add-exp-title">
+        <h2 class="t-title-medium" id="add-exp-title">Racconta la tua esperienza</h2>
+        <div class="add-exp">
+          <textarea class="review-input t-body-medium" id="add-text" aria-label="La tua esperienza" placeholder="Condividi la tua esperienza con questo appartamento…"></textarea>
+          <p class="t-body-small">Condividi esperienze, non dati personali.</p>
+        </div>
+        <div class="score-list" id="add-rates" aria-label="Valuta la casa"></div>
+        <div class="add-actions">
+          <button class="submit-btn t-label-large" type="submit" id="add-publish">Pubblica recensione</button>
+          <button class="submit-btn submit-btn--delete t-label-large" type="button" id="add-delete" hidden>Elimina casa</button>
+        </div>
+        </section>
+      </form>
+    </main>
+
+    <!-- Le tue case (dal Profilo → Case inserite) -->
+    <main class="screen screen--detail" data-view="mie-case" hidden>
+      <div class="results" id="my-homes"></div>
+    </main>
+    <!-- Top bar della schermata qui sopra: fuori dall'area che scorre -->
+    <div class="detail-top"><button class="back-btn" type="button" id="my-homes-back" aria-label="Indietro"><img src="assets/icon-back.svg" alt="" width="43" height="29"></button></div>
+
+    <!-- Le mie recensioni (dal Profilo → Recensioni lasciate; stessa struttura di AddedProperties) -->
+    <main class="screen screen--detail" data-view="mie-recensioni" hidden>
+      <div class="results" id="my-reviews"></div>
+    </main>
+    <!-- Top bar della schermata qui sopra: fuori dall'area che scorre -->
+    <div class="detail-top"><button class="back-btn" type="button" id="my-reviews-back" aria-label="Indietro"><img src="assets/icon-back.svg" alt="" width="43" height="29"></button></div>
+
+    <!-- Risultati della ricerca (Figma: SearchResults / SearchEmpty) -->
+    <main class="screen screen--detail" data-view="risultati" hidden>
+      <div class="results" id="results"></div>
+    </main>
+    <!-- Top bar della schermata qui sopra: fuori dall'area che scorre -->
+    <div class="detail-top"><button class="back-btn" type="button" id="results-back" aria-label="Indietro"><img src="assets/icon-back.svg" alt="" width="43" height="29"></button></div>
+
+    <!-- Galleria foto (Figma: PhotoGallery) -->
+    <main class="screen screen--detail" data-view="galleria" hidden>
+      <div class="gallery-main" id="gallery"></div>
+    </main>
+    <!-- Top bar della schermata qui sopra: fuori dall'area che scorre -->
+    <div class="detail-top"><button class="back-btn" type="button" id="gallery-back" aria-label="Chiudi galleria"><img src="assets/icon-back.svg" alt="" width="43" height="29"></button></div>
+
+    <!-- Dettaglio casa (Figma: PropertyDetailScroll1 + 2 + 3) -->
+    <main class="screen screen--detail" data-view="dettaglio" hidden>
+      <div class="detail" id="detail"></div>
+    </main>
+    <!-- Top bar della schermata qui sopra: fuori dall'area che scorre -->
+    <div class="detail-top"><button class="back-btn" type="button" id="detail-back" aria-label="Indietro"><img src="assets/icon-back.svg" alt="" width="43" height="29"></button><button class="top-edit" type="button" id="detail-edit" aria-label="Modifica la tua casa" hidden><img src="assets/icon-edit-top.svg" alt="" width="43" height="29"></button></div>
+
+    <!-- Profilo pubblico di chi ha lasciato una recensione (Figma: PublicProfile) -->
+    <main class="screen screen--detail" data-view="utente" hidden>
+      <div class="public" id="public-profile"></div>
+    </main>
+    <!-- Top bar della schermata qui sopra: fuori dall'area che scorre -->
+    <div class="detail-top"><button class="back-btn" type="button" id="public-back" aria-label="Indietro"><img src="assets/icon-back.svg" alt="" width="43" height="29"></button></div>
+
+    <!-- Schermata Profilo (Figma: PersonalProfile) -->
+    <main class="screen screen--padded" data-view="profilo" hidden>
+      <div class="main">
+        <section class="profile-head" aria-label="Il tuo profilo">
+          <h1 class="t-title-bold" data-user="greeting">Il tuo angolo, Giulia</h1>
+          <div class="identity">
+            <div class="identity-main">
+              <div class="avatar-wrap"><div class="avatar t-title-bold" aria-hidden="true" data-user="initial">G</div></div>
+              <div class="account">
+                <p class="t-title-small" data-user="firstName">Giulia</p>
+                <p class="t-body-small" data-user="tagline">Fuorisede a Napoli</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-card" id="info-card" aria-labelledby="info-title">
+          <div class="info-head">
+            <h2 class="t-title-small" id="info-title">Dati personali</h2>
+            <button class="edit-btn info-edit" type="button" id="edit-profile" aria-label="Modifica profilo"><img src="assets/icon-edit-top.svg" alt="" width="43" height="29"></button>
+          </div>
+          <dl class="t-body-medium" id="info-list"></dl>
+          <!-- Modifica dati: si apre con la penna (non c'è un frame Figma: usa campi e pulsanti del design system) -->
+          <form class="info-form" id="info-form" novalidate hidden>
+            <div class="info-field"><label class="t-label-large" for="pf-first">Nome</label><input class="t-body-medium" id="pf-first" placeholder=" " autocomplete="given-name" required></div>
+            <div class="info-field"><label class="t-label-large" for="pf-last">Cognome</label><input class="t-body-medium" id="pf-last" placeholder=" " autocomplete="family-name"></div>
+            <div class="info-field"><label class="t-label-large" for="pf-email">Email</label><input class="t-body-medium" id="pf-email" placeholder=" " type="email" inputmode="email" autocomplete="email"></div>
+            <div class="info-field"><label class="t-label-large" for="pf-phone">Telefono</label><input class="t-body-medium" id="pf-phone" placeholder=" " type="tel" inputmode="tel" autocomplete="tel"></div>
+            <div class="info-field"><label class="t-label-large" for="pf-city">Città di studio</label><input class="t-body-medium" id="pf-city" placeholder=" " autocomplete="address-level2"></div>
+            <p class="info-error t-body-small" id="info-error" role="alert" hidden></p>
+            <div class="info-actions">
+              <button class="btn btn--small btn--active t-label-large" type="button" id="info-cancel">Annulla</button>
+              <button class="btn btn--small btn--disabled info-save t-label-large" type="submit" id="info-save" disabled>Salva</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="summary" aria-labelledby="summary-title">
+          <h2 class="t-title-medium" id="summary-title">Riepilogo</h2>
+          <button class="summary-card" type="button" id="open-my-reviews">
+            <span class="summary-head"><span class="t-title-small">Le mie recensioni</span><img src="assets/icon-arrow-right.svg" alt="" width="43" height="29"></span>
+            <span class="t-body-small">Visualizza e modifica le recensioni lasciate</span>
+          </button>
+          <button class="summary-card" type="button" id="open-my-homes">
+            <span class="summary-head"><span class="t-title-small">Le mie case</span><img src="assets/icon-arrow-right.svg" alt="" width="43" height="29"></span>
+            <span class="t-body-small">Visualizza e modifica le case inserite</span>
+          </button>
+        </section>
+      </div>
+    </main>
+
+    <!-- Schermata Badge (Figma: Badges) -->
+    <main class="screen screen--padded" data-view="badge" hidden>
+      <div class="main">
+        <div class="welcome">
+          <h1 class="t-title-bold">I tuoi badge</h1>
+          <p class="t-body-small" id="badge-summary">Giulia · 1 badge ottenuto su 4</p>
+        </div>
+        <ul class="badge-list" id="badge-list"></ul>
+        <p class="badge-info t-body-small">Le recensioni nascoste della sezione “Inciucioni” si sbloccano solo ottenendo tutti i e i 4 i badge.</p>
+      </div>
+    </main>
+
+    <!-- Schermata Preferiti (Figma: Favorites) -->
+    <main class="screen screen--padded" data-view="preferiti" hidden>
+      <div class="main">
+        <div class="welcome" id="fav-header">
+          <h1 class="t-title-bold">Le tue case salvate</h1>
+          <p class="t-body-small">Rivedi le case che ti hanno colpito di più.</p>
+        </div>
+        <ul class="fav-list" id="fav-list"></ul>
+        <div class="fav-empty" id="fav-empty" hidden>
+          <img src="assets/mascotte-casa.svg" alt="" width="195" height="195">
+          <h1 class="t-title-bold">Nessuna casa salvata</h1>
+          <p class="t-body-large">Non hai ancora aggiunto nessuna casa. Esplora e salva quelle che vuoi ritrovare.</p>
+        </div>
+      </div>
+    </main>
+
+    <nav class="nav" aria-label="Navigazione principale">
+      <button type="button" data-tab="home"><img src="assets/nav-home-off.svg" data-on="assets/nav-home.svg" data-off="assets/nav-home-off.svg" alt="" width="43" height="29"><span class="t-label-small">Home</span></button>
+      <button type="button" data-tab="preferiti"><img src="assets/nav-preferiti.svg" data-on="assets/nav-preferiti-on.svg" data-off="assets/nav-preferiti.svg" alt="" width="43" height="29"><span class="t-label-small">Preferiti</span></button>
+      <button type="button" data-tab="aggiungi"><img src="assets/nav-aggiungi.svg" data-on="assets/nav-aggiungi-on.svg" data-off="assets/nav-aggiungi.svg" alt="" width="43" height="29"><span class="t-label-small">Aggiungi</span></button>
+      <button type="button" data-tab="badge"><img src="assets/nav-badge.svg" data-on="assets/nav-badge-on.svg" data-off="assets/nav-badge.svg" alt="" width="43" height="29"><span class="t-label-small">Badge</span></button>
+      <button type="button" data-tab="profilo"><img src="assets/nav-profilo.svg" data-on="assets/nav-profilo-on.svg" data-off="assets/nav-profilo.svg" alt="" width="43" height="29"><span class="t-label-small">Profilo</span></button>
+    </nav>
+    <div class="home-indicator" aria-hidden="true"><span></span></div>
+
+    <!-- Ricerca (Figma: SearchModal → SearchModalTyping → SearchModalSelected) -->
+    <div class="search-modal" id="search-modal" hidden>
+      <div class="scrim" data-close-search></div>
+      <form class="search-card" id="search-card" role="dialog" aria-modal="true" aria-labelledby="search-title" novalidate>
+        <div class="search-head">
+          <button class="search-close" type="button" data-close-search aria-label="Chiudi ricerca"><img src="assets/icon-close-modal.svg" alt="" width="24" height="24"></button>
+          <h2 class="t-title-bold" id="search-title">Dove?</h2>
+          <div class="search-input-wrap">
+            <img class="search-mascot" src="assets/mascotte-ricerca.svg" alt="" width="234" height="65">
+            <label class="search-field">
+              <img src="assets/icon-search-light.svg" alt="" width="43" height="29">
+              <input class="t-body-medium" id="search-city" type="text" autocomplete="off" enterkeyhint="search" aria-label="Città" placeholder="Cerca una città">
+            </label>
+          </div>
+        </div>
+        <section class="suggested" aria-labelledby="suggested-title">
+          <h3 id="suggested-title">Città suggerite</h3>
+          <div class="chips">
+            <button type="button" class="btn btn--small btn--disactive chip t-label-large" data-city="Roma" aria-pressed="false">Roma</button>
+            <button type="button" class="btn btn--small btn--disactive chip t-label-large" data-city="Napoli" aria-pressed="false">Napoli</button>
+            <button type="button" class="btn btn--small btn--disactive chip t-label-large" data-city="Torino" aria-pressed="false">Torino</button>
+            <button type="button" class="btn btn--small btn--disactive chip t-label-large" data-city="Milano" aria-pressed="false">Milano</button>
+          </div>
+          <button class="btn btn--small btn--disabled search-go t-label-large" type="submit" id="search-go" aria-disabled="true">Cerca</button>
+        </section>
+      </form>
+    </div>
+
+    <!-- Conferma eliminazione (stile della SearchModalCard: scrim + card primary-container + varianti BUTTON) -->
+    <div class="search-modal confirm-modal" id="confirm-modal" hidden>
+      <div class="scrim" data-confirm-cancel></div>
+      <!-- Figma: DeleteConfirmationModal -->
+      <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+        <div class="confirm-text">
+          <h2 class="t-title-bold" id="confirm-title">Sei sicuro di voler eliminare?</h2>
+          <p class="t-body-small" id="confirm-text"></p>
+        </div>
+        <div class="confirm-actions">
+          <button class="btn btn--small btn--active t-label-large" type="button" data-confirm-cancel>Annulla</button>
+          <button class="btn btn--small btn--active t-label-large" type="button" id="confirm-ok">Elimina</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ---------- Dati di esempio (dai frame Figma) ----------
+// "crop" riproduce il ritaglio dell'immagine impostato in Figma per la card piccola (285×165).
+// Inquadrature delle foto ricavate dai ritagli di Figma (punto focale per object-position).
+const FRAME_STD = { pos: "50% 80%" };              // Figma: altezza 129.55%, spostata in alto del 23.5%
+const FRAME_CENTER = { pos: "50% 50%" };
+const FRAME_NAPOLI_1 = { pos: "72% 52%", zoom: 1.06 }; // Figma: foto ingrandita sulla cucina
+const frameStyle = (f) => `--pos:${f.pos}${f.zoom ? `;--zoom:${f.zoom}` : ""}`;
+
+// Case di esempio: nomi di quartiere e vie reali della città del carosello (numeri civici di fantasia).
+const homesById = {
+  "roma-1":        { name: "Appartamento a Roma",        address: "Via Pellegrino Matteucci 38, Roma", rating: 3, reviews: 18, photo: "assets/casa-roma-1.png",        crop: FRAME_STD },
+  "roma-2":        { name: "Appartamento a San Lorenzo", address: "Via dei Volsci 32, Roma",           rating: 4, reviews: 12, photo: "assets/casa-galleria-3.png",     crop: FRAME_CENTER },
+  "roma-moro":     { name: "Appartamento a Trastevere",  address: "Via del Moro 22, Roma",             rating: 3, reviews: 5,  photo: "assets/casa-roma-2.png",        crop: FRAME_CENTER },
+  "roma-ostiense": { name: "Appartamento a Ostiense",    address: "Via Ostiense 152, Roma",            rating: 4, reviews: 6,  photo: "assets/casa-roma-ostiense.png", crop: FRAME_STD },
+  "napoli-1":      { name: "Appartamento a Napoli",      address: "Corso Umberto I 112, Napoli",       rating: 3, reviews: 18, photo: "assets/casa-napoli-1.png",      crop: FRAME_NAPOLI_1 },
+  "napoli-2":      { name: "Appartamento a Chiaia",      address: "Via dei Mille 40, Napoli",          rating: 4, reviews: 9,  photo: "assets/casa-napoli-2.png",      crop: FRAME_STD },
+  "milano-1":      { name: "Appartamento a Milano",      address: "Corso di Porta Ticinese 60, Milano", rating: 4, reviews: 14, photo: "assets/casa-milano-1.jpg",     crop: FRAME_CENTER },
+  "milano-2":      { name: "Appartamento a Città Studi", address: "Via Giovanni Pascoli 24, Milano",   rating: 3, reviews: 8,  photo: "assets/casa-milano-2.jpg",      crop: FRAME_CENTER },
+  "milano-navigli":{ name: "Appartamento ai Navigli",    address: "Via Vigevano 18, Milano",           rating: 5, reviews: 11, photo: "assets/casa-milano-navigli.jpg", crop: FRAME_CENTER },
+  "torino-1":      { name: "Appartamento a Torino",      address: "Via Po 30, Torino",                 rating: 4, reviews: 10, photo: "assets/casa-torino-1.jpg",      crop: FRAME_CENTER },
+  "torino-2":      { name: "Appartamento a San Salvario", address: "Via Nizza 45, Torino",             rating: 3, reviews: 7,  photo: "assets/casa-torino-2.jpg",      crop: FRAME_CENTER },
+};
+const cities = [
+  { title: "Case a Roma",   ids: ["roma-1", "roma-2", "roma-moro", "roma-ostiense"] },
+  { title: "Case a Napoli", ids: ["napoli-1", "napoli-2"] },
+  { title: "Case a Milano", ids: ["milano-1", "milano-2", "milano-navigli"] },
+  { title: "Case a Torino", ids: ["torino-1", "torino-2"] },
+];
+// Alla prima apertura non ci sono preferiti: si parte dallo stato vuoto (Figma: FavoritesEmpty).
+const DEFAULT_LIKES = [];
+
+// ---------- Preferiti (salvati nel browser) ----------
+const store = {
+  get() { try { const v = localStorage.getItem("sturcy-likes-v2"); return v ? JSON.parse(v) : null; } catch { return null; } },
+  set(v) { try { localStorage.setItem("sturcy-likes-v2", JSON.stringify(v)); } catch {} },
+};
+let liked = new Set(store.get() ?? DEFAULT_LIKES);
+
+// Recensioni scritte nel prototipo, per casa (servono già alle card della Home).
+const userReviews = {};
+// Le tue recensioni sulle case degli altri (non conta l'esperienza scritta inserendo una casa). Più recenti prima.
+const myReviews = () => Object.entries(userReviews).flatMap(([homeId, list]) => list.filter((r) => r.mine && !r.withHome && homesById[homeId]).map((r) => ({ homeId, r })))
+  .sort((a, b) => (b.r.ts || 0) - (a.r.ts || 0));
+const cityOf = (h) => (h.address.split(",").pop() || "").replace(/[·\d]/g, "").trim();
+const nRev = (n) => `${n} ${n === 1 ? "recensione" : "recensioni"}`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function houses(n) {
+  let out = "";
+  for (let i = 0; i < 5; i++) out += `<img src="assets/${i < n ? "rating-full" : "rating-empty"}.svg" alt="" width="13.2" height="14.29">`;
+  return out;
+}
+
+// Componente PropertyCard. variant "wide" = card a tutta larghezza (360×160) della schermata Preferiti.
+// variant: undefined (carosello Home) | "wide" (card larga) | "owned" (card larga delle tue case: senza cuore né numero di recensioni, Figma AddedProperties)
+function card(id, variant) {
+  const owned = variant === "owned";
+  if (owned) variant = "wide";
+  const h = homesById[id];
+  const c = h.crop;
+  const on = liked.has(id);
+
+  return `
+  <li class="card${variant === "wide" ? " card--wide" : ""}" data-card="${id}">
+    <div class="card-media">
+      <a class="card-link" href="#casa-${id}" data-open="${id}" aria-label="${esc(h.name)}, ${esc(h.address)}">
+        <img class="photo photo-fit" src="${h.photo}" alt="" loading="lazy" style="${frameStyle(c)}">
+      </a>
+${owned ? "" : `<button class="like" type="button" data-like="${id}" aria-pressed="${on}" aria-label="${on ? "Rimuovi dai preferiti" : "Aggiungi ai preferiti"}">
+        <img src="assets/icon-heart.svg" alt="" width="25" height="25">
+      </button>`}
+    </div>
+    <div class="card-info">
+      <h3 class="t-title-small">${esc(h.name)}</h3>
+      <p class="t-body-small">${esc(h.address)}</p>
+      <div class="rating">
+        <div class="rating-bar">
+          <div class="houses" role="img" aria-label="Voto ${h.rating} su 5">${houses(h.rating)}</div>
+          <span class="score t-label-medium" aria-hidden="true">${h.rating}\\5</span>
+        </div>
+        ${owned ? "" : `<span class="count t-label-medium">${nRev(h.reviews + (userReviews[id] || []).length)}</span>`}
+      </div>
+    </div>
+  </li>`;
+}
+
+// ---------- Render ----------
+function renderCities() {
+  document.getElementById("cities").innerHTML = cities.map((city) => `
+  <section class="city" aria-label="${esc(city.title)}">
+    <h2 class="t-title-medium">${esc(city.title)}</h2>
+    <ul class="carousel">${city.ids.map((id) => card(id)).join("")}</ul>
+  </section>`).join("");
+}
+renderCities();
+
+function renderFavorites() {
+  const ids = [...liked].filter((id) => homesById[id]);
+  document.getElementById("fav-list").innerHTML = ids.map((id) => card(id, "wide")).join("");
+  const empty = ids.length === 0;
+  document.getElementById("fav-empty").hidden = !empty;
+  document.getElementById("fav-header").hidden = empty;
+  document.getElementById("fav-list").hidden = empty;
+  document.querySelector('[data-view="preferiti"]').classList.toggle("is-empty", empty);
+}
+renderFavorites();
+
+// ---------- Navigazione (hash: #home, #preferiti) ----------
+// ---------- Badge ----------
+// Voti dati dall'utente alle recensioni: { "<casa>:<recensione>": "up" | "down" }. Restano salvati nel browser.
+const myVotes = (() => { try { return JSON.parse(localStorage.getItem("sturcy-votes") || "{}"); } catch { return {}; } })();
+const saveVotes = () => { try { localStorage.setItem("sturcy-votes", JSON.stringify(myVotes)); } catch {} };
+// Occhio utile: conta i voti "Utile" dati alle recensioni degli altri (le proprie non si possono votare).
+const usefulVotesGiven = () => Object.entries(myVotes).filter(([k, v]) => v === "up" && !k.includes(":mine-")).length;
+
+// Mascotte dei badge (Figma: Mascotte 1–4): versione "attivo" quando il badge è ottenuto, "disattivo" altrimenti.
+const badgeIcon = (id, done) => `assets/badge-${id}-${done ? "attivo" : "disattivo"}.svg`;
+// "progress" restituisce il valore attuale; Apripista è collegato al numero di case nei preferiti.
+// Utente di esempio (dal frame Figma PersonalProfile). Unica fonte per Profilo e Badge.
+const user = {
+  firstName: "Giulia",
+  lastName: "Rossi",
+  email: "giulia.rossi@example.com",
+  phone: "+39 321456789",
+  studyCity: "Napoli",
+  homesAdded: 0,
+};
+// Dati modificati dall'utente: restano salvati in questo browser.
+try { Object.assign(user, JSON.parse(localStorage.getItem("sturcy-profile") || "{}")); } catch {}
+
+function renderProfile() {
+  const values = {
+    greeting: `Il tuo angolo, ${user.firstName}`,
+    initial: user.firstName.charAt(0).toUpperCase(),
+    firstName: user.firstName,
+    tagline: `Fuorisede a ${user.studyCity}`,
+  };
+  document.querySelectorAll("[data-user]").forEach((el) => { el.textContent = values[el.dataset.user]; });
+  const rows = [
+    ["Nome:", user.firstName], ["Cognome:", user.lastName], ["Email:", user.email],
+    ["Telefono:", user.phone], ["Città di studio:", user.studyCity],
+  ];
+  document.getElementById("info-list").innerHTML = rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+}
+renderProfile();
+const badges = [
+  { id: "occhio-utile",    title: "Occhio utile",      text: "Dai 3 voti “Utile” alle recensioni.",     icon: "occhio-utile",    goal: 3, progress: usefulVotesGiven },
+  { id: "prima-voce",      title: "Prima voce",        text: "Pubblica 3 recensioni.",                   icon: "prima-voce",      goal: 3, progress: () => myReviews().length },
+  { id: "voce-quartiere",  title: "Voce di quartiere", text: "Ottieni 3 voti “Utile” alle recensioni.", icon: "voce-quartiere",  goal: 3, progress: () => 0 },
+  { id: "apripista",       title: "Apripista",         text: "Salva 3 case tra i tuoi preferiti",        icon: "apripista",       goal: 3, progress: () => liked.size },
+];
+// Variante di prova "tutti i badge": aprendo il link #demo-tutti-badge tutti i badge risultano ottenuti (fino a #demo-reset).
+let demoAllBadges = (() => { try { return sessionStorage.getItem("sturcy-demo-badges") === "1"; } catch { return false; } })();
+const badgeValue = (b) => demoAllBadges ? b.goal : Math.min(b.progress(), b.goal);
+const unlockedCount = () => badges.filter((b) => badgeValue(b) >= b.goal).length;
+const allBadgesUnlocked = () => unlockedCount() === badges.length;
+
+function renderBadges() {
+  document.getElementById("badge-summary").textContent =
+    `${user.firstName} · ${unlockedCount()} badge ottenut${unlockedCount() === 1 ? "o" : "i"} su ${badges.length}`;
+  document.getElementById("badge-list").innerHTML = badges.map((b) => {
+    const value = badgeValue(b);
+    const done = value >= b.goal;
+    return `
+    <li class="badge-card${done ? " is-unlocked" : ""}">
+      <img src="${badgeIcon(b.icon, done)}" alt="" width="65" height="65">
+      <div class="badge-details">
+        <div class="badge-head">
+          <h2 class="t-title-small">${b.title}</h2>
+          <span class="t-label-medium">${done ? "Sbloccato" : "Da sbloccare"}</span>
+        </div>
+        <p class="t-body-small">${b.text}</p>
+        <div class="badge-progress">
+          <div class="progress-bar" role="progressbar" aria-label="Avanzamento ${b.title}" aria-valuemin="0" aria-valuemax="${b.goal}" aria-valuenow="${value}"><span style="width:${(value / b.goal) * 100}%"></span></div>
+          <span class="t-label-small" aria-hidden="true">${value}\\${b.goal}</span>
+        </div>
+      </div>
+    </li>`;
+  }).join("");
+}
+renderBadges();
+
+// ---------- Dettaglio casa ----------
+// Contenuti di esempio presi dai frame PropertyDetailScroll 1-2-3: uguali per tutte le case
+// finché non ci sono dati reali. Titolo, indirizzo, voto, recensioni e prima foto vengono dalla casa toccata.
+// Contenuti del dettaglio diversi per ogni casa (descrizione, punteggi, stanze, recensioni).
+// "roma-1" usa i contenuti del frame Figma (DETAIL_SAMPLE).
+const R = (id, person, author, when, rating, text, up, down) => ({ id, person, author, when, rating, text, up, down });
+const HOME_DETAILS = {
+  "roma-2": { baths: 1, bedrooms: 3,
+    scores: [["Bagno", 3], ["Posizione", 5], ["Utenze", 4], ["Proprietario", 4], ["Illuminazione", 4]],
+    experience: "A San Lorenzo la Sapienza è a dieci minuti a piedi e sotto casa trovi tutto: forno, copisteria e tanti posti per studiare. Il bagno unico per tre era un po’ stretto, ma tra coinquilini ci siamo organizzati bene.",
+    reviews: [R("rs1", "marco", "Marco", "Due mesi fa", 4, "Posizione perfetta per la Sapienza. Il quartiere la sera è vivace, con le finestre chiuse però si dorme bene.", 12, 1),
+              R("rs2", "sofia", "Sofia", "Un anno fa", 4, "Proprietario sempre disponibile, ha sistemato la caldaia in un giorno. Camere spaziose e luminose.", 9, 2)] },
+  "roma-moro": { baths: 1, bedrooms: 2,
+    scores: [["Bagno", 3], ["Posizione", 5], ["Utenze", 2], ["Proprietario", 3], ["Illuminazione", 2]],
+    experience: "Vivere a Trastevere è bellissimo: vicoli, piazze e tram 8 per raggiungere il centro. La casa però è al piano terra, entra poca luce e d’inverno l’umidità si fa sentire. Le bollette erano più alte del previsto.",
+    reviews: [R("rm1", "luca", "Luca", "Sei mesi fa", 3, "Zona stupenda, ma il venerdì e il sabato sotto casa c’è parecchio rumore fino a tardi.", 7, 2),
+              R("rm2", "chiara", "Chiara", "Due anni fa", 3, "Appartamento caratteristico, un po’ buio. Ottimo per chi studia a Roma Tre o alla John Cabot.", 5, 1)] },
+  "roma-ostiense": { baths: 2, bedrooms: 3,
+    scores: [["Bagno", 5], ["Posizione", 4], ["Utenze", 4], ["Proprietario", 3], ["Illuminazione", 4]],
+    experience: "Comodissima per Roma Tre: si va a lezione a piedi e la metro B di Garbatella è vicina. Due bagni per tre persone fanno la differenza la mattina. Il proprietario risponde, ma con i suoi tempi.",
+    reviews: [R("ro1", "alessandro", "Alessandro", "Un mese fa", 4, "Casa recente e ben isolata, d’inverno si sta caldi senza spendere troppo. Supermercato aperto fino a tardi.", 10, 0),
+              R("ro2", "martina", "Martina", "Otto mesi fa", 4, "Quartiere pieno di murales e locali. Per il centro storico serve la metro, ma il collegamento è veloce.", 6, 1)] },
+  "napoli-1": { baths: 1, bedrooms: 2,
+    scores: [["Bagno", 3], ["Posizione", 5], ["Utenze", 3], ["Proprietario", 2], ["Illuminazione", 3]],
+    experience: "Corso Umberto è a due passi dalla Federico II e dal porto: comodissimo per lezioni ed esami. La cucina è grande e attrezzata, ma il traffico si sente molto e il proprietario tarda a fare le riparazioni.",
+    reviews: [R("rn1", "davide", "Davide", "Quattro mesi fa", 3, "Cucina enorme, ci facevamo le cene con tutto il corso. Peccato per il clacson continuo sul Corso.", 14, 3),
+              R("rn2", "francesca", "Francesca", "Un anno fa", 3, "Per l’università a piedi è il massimo. Il proprietario ci ha messo tre settimane per la lavatrice.", 8, 2)] },
+  "napoli-2": { baths: 2, bedrooms: 2,
+    scores: [["Bagno", 4], ["Posizione", 4], ["Utenze", 4], ["Proprietario", 5], ["Illuminazione", 4]],
+    experience: "Chiaia è elegante e tranquilla, con il lungomare a pochi minuti. Per l’università prendo la metro o la funicolare. Casa curata e proprietaria gentilissima, l’affitto è un po’ più alto della media.",
+    reviews: [R("rc1", "elena", "Elena", "Tre settimane fa", 4, "La passeggiata sul lungomare dopo lo studio non ha prezzo. Casa pulita e ben arredata.", 11, 0),
+              R("rc2", "lorenzo", "Lorenzo", "Un anno e mezzo fa", 4, "Proprietaria presente ma mai invadente. Zona sicura anche la sera, qualche salita di troppo.", 6, 1)] },
+  "milano-1": { baths: 1, bedrooms: 2,
+    scores: [["Bagno", 4], ["Posizione", 5], ["Utenze", 3], ["Proprietario", 4], ["Illuminazione", 4]],
+    experience: "Dalle Colonne di San Lorenzo raggiungo la Statale e la Bocconi in pochi minuti di tram. Il soggiorno con le travi a vista è il posto preferito di tutti. Unico difetto: il riscaldamento centralizzato parte tardi.",
+    reviews: [R("mi1", "federico", "Federico", "Un mese fa", 4, "Soggiorno bellissimo e cucina a vista. In zona ci sono biblioteche e aule studio aperte fino a sera.", 13, 1),
+              R("mi2", "sara", "Sara", "Sette mesi fa", 4, "Il tram 3 sotto casa è comodissimo. A novembre però in casa faceva freddo per qualche settimana.", 7, 2)] },
+  "milano-2": { baths: 1, bedrooms: 1,
+    scores: [["Bagno", 3], ["Posizione", 5], ["Utenze", 3], ["Proprietario", 3], ["Illuminazione", 2]],
+    experience: "Monolocale pensato per studenti, a cinque minuti dal Politecnico di Città Studi. Ha aria condizionata e scrivania comoda, ma è stretto e l’unica finestra dà sul cortile, quindi la luce è poca.",
+    reviews: [R("mc1", "simone", "Simone", "Due mesi fa", 3, "Per il Poli è imbattibile, esci di casa e sei a lezione. Gli spazi sono davvero ridotti.", 9, 1),
+              R("mc2", "beatrice", "Beatrice", "Un anno fa", 3, "Pulito e con l’aria condizionata, che a giugno salva gli esami. Serve la lampada anche di giorno.", 5, 0)] },
+  "milano-navigli": { baths: 2, bedrooms: 2,
+    scores: [["Bagno", 5], ["Posizione", 5], ["Utenze", 4], ["Proprietario", 5], ["Illuminazione", 5]],
+    experience: "Casa luminosissima sui Navigli, con il parquet e una scala a chiocciola che porta al soppalco. La metro Porta Genova è vicina e si raggiunge la IULM in pochi minuti. Proprietario attento a ogni richiesta.",
+    reviews: [R("mn1", "andrea", "Andrea", "Tre mesi fa", 5, "La casa più bella in cui abbia vissuto da fuorisede. Luce tutto il giorno e vicini tranquilli.", 16, 0),
+              R("mn2", "valentina", "Valentina", "Un anno fa", 5, "Proprietario presente e gentile, contratto chiaro fin dall’inizio. La sera i Navigli sono pieni di vita.", 10, 1)] },
+  "torino-1": { baths: 1, bedrooms: 3,
+    scores: [["Bagno", 3], ["Posizione", 5], ["Utenze", 4], ["Proprietario", 4], ["Illuminazione", 4]],
+    experience: "Via Po è il cuore universitario di Torino: Palazzo Nuovo e il Campus Einaudi si raggiungono a piedi, sotto i portici anche quando piove. Cucina abitabile con una bella finestra, bagno un po’ datato.",
+    reviews: [R("to1", "tommaso", "Tommaso", "Cinque mesi fa", 4, "Sotto i portici fino all’università senza mai bagnarsi. Cucina luminosa dove si studia volentieri.", 8, 1),
+              R("to2", "alice", "Alice", "Due anni fa", 4, "Affitto onesto per la zona. Il bagno andrebbe rinnovato, ma il proprietario è sempre stato corretto.", 6, 2)] },
+  "torino-2": { baths: 1, bedrooms: 2,
+    scores: [["Bagno", 3], ["Posizione", 4], ["Utenze", 3], ["Proprietario", 3], ["Illuminazione", 2]],
+    experience: "San Salvario è multietnico e pieno di locali, con il Parco del Valentino e il Politecnico di Architettura vicini. La cucina è spaziosa ma poco luminosa e nel weekend la zona è rumorosa fino a tardi.",
+    reviews: [R("ts1", "matteo", "Matteo", "Due mesi fa", 3, "Il Valentino a cinque minuti è perfetto per correre tra un esame e l’altro. Nel weekend si dorme poco.", 7, 2),
+              R("ts2", "giorgia", "Giorgia", "Dieci mesi fa", 3, "Cucina grande e attrezzata, ma serve la luce accesa anche a pranzo. Proprietario lento a rispondere.", 4, 1)] },
+};
+const DETAIL_SAMPLE = {
+  baths: 2,
+  bedrooms: 3,
+  scores: [["Bagno", 5], ["Posizione", 4], ["Utenze", 3], ["Proprietario", 2], ["Illuminazione", 5]],
+  experience: "Ho apprezzato le camere luminose e gli spazi curati. Raggiungevo l’università e i mezzi a piedi, ma la sera sentivo un po’ di rumore dalla strada. Il Wi-Fi era lento: per il resto mi sono trovato bene.",
+  extraPhoto: "assets/casa-dettaglio-2.png",
+  galleryPhoto: "assets/casa-galleria-3.png",
+  map: "assets/mappa-sedile-di-porto.png",
+  reviews: [
+    { id: "r1", person: "giovanni", author: "Giovanni", when: "Tre mesi fa", rating: 5, text: "La cucina è luminosa e comoda. La zona è vivace anche la sera. Fantastica.", up: 18, down: 3 },
+    { id: "r2", person: "carlotta", author: "Carlotta", when: "Tre anni fa", rating: 3, text: "La sala da pranzo è letteralmente il miglior posto dove studiare.", up: 18, down: 3 },
+  ],
+};
+// Recensioni nascoste della sezione "Inciucioni" (Figma: LockedReviewCard, stato unlocked)
+const INCIUCIONI = [
+  { author: "Luca", when: "Tre giorni fa", rating: 3, text: "Non lasciate MAI le scarpe fuori dalla porta. Il vicino ha la bizzarra abitudine di scambiare le scarpe degli inquilini." },
+];
+const RATE_LABELS = ["Bagno", "Posizione", "Utenze", "Proprietario", "Illuminazione"];
+// Recensioni scritte nel prototipo e voti dati, per casa (restano finché la pagina è aperta).
+let draft = { text: "", rates: {} };
+let currentHome = null;
+
+function houseIcons(n, cls = "houses") {
+  return `<div class="${cls}" role="img" aria-label="Voto ${n} su 5">${houses(n)}</div>`;
+}
+
+function reviewCard(homeId, r) {
+  const key = `${homeId}:${r.id}`;
+  // Stato iniziale come in Figma: "Utile" già selezionato (r.vote); poi decide l'utente.
+  const mine = myVotes[key] || null;
+  const own = !!r.mine;   // la propria recensione non si può votare
+  const up = r.up + (mine === "up" ? 1 : 0);
+  const down = r.down + (mine === "down" ? 1 : 0);
+  return `
+  <li class="review-card${own ? " review-card--has-x" : ""}" id="rev-${r.id}">
+    <div class="review-head">
+    <button class="review-author" type="button" data-person="${r.mine ? "me" : esc(r.person)}" aria-label="Apri il profilo di ${esc(r.author)}">
+      <div class="avatar-sm t-label-large" aria-hidden="true">${esc(r.author.charAt(0))}</div>
+      <div><p class="t-title-small">${esc(r.author)}</p><p class="t-body-small">${esc(r.when)}</p></div>
+    </button>
+    ${own ? `<button class="review-delete" type="button" data-delete-review="${r.id}" aria-label="Elimina la tua recensione"><img src="assets/icon-delete-review.svg" alt="" width="43" height="29"></button>` : ""}
+    </div>
+    <div class="rating-bar">${houseIcons(r.rating)}<span class="score t-label-medium" aria-hidden="true">${r.rating}\\5</span></div>
+    <p class="t-body-medium">${esc(r.text)}</p>
+    <div class="votes">
+      <button class="vote" type="button" data-vote="up" data-key="${key}" aria-pressed="${mine === "up"}" aria-label="Utile, ${up} voti"${own ? ' disabled' : ""}>
+        <span class="vote-icon"><img src="assets/icon-thumb-up.svg" alt="" width="25" height="25"></span><span class="t-label-small">${up} voti</span>
+      </button>
+      <button class="vote" type="button" data-vote="down" data-key="${key}" aria-pressed="${mine === "down"}" aria-label="Non utile, ${down} voti"${own ? ' disabled' : ""}>
+        <span class="vote-icon"><img src="assets/icon-thumb-down.svg" alt="" width="25" height="25"></span><span class="t-label-small">${down} voti</span>
+      </button>
+    </div>
+  </li>`;
+}
+
+function rateRows() {
+  return RATE_LABELS.map((label, i) => {
+    const v = draft.rates[label] || 0;
+    let btns = "";
+    for (let n = 1; n <= 5; n++) {
+      btns += `<button type="button" data-rate="${label}" data-value="${n}" aria-label="${label}: ${n} su 5" aria-pressed="${v === n}"><img src="assets/${n <= v ? "rating-full" : "rating-empty"}.svg" alt="" width="13.2" height="14.29"></button>`;
+    }
+    const id = `rate-${label.toLowerCase()}`;
+    return `<div class="rate-row"><span class="t-body-medium" id="${id}">${label}</span><div class="rate-houses" role="group" aria-labelledby="${id}">${btns}</div></div>`;
+  }).join("");
+}
+
+const draftReady = () => draft.text.trim().length > 0 && RATE_LABELS.every((l) => draft.rates[l]);
+
+function renderDetail(id) {
+  const h = homesById[id];
+  currentHome = id;
+  const editBtnTop = document.getElementById("detail-edit");
+  editBtnTop.hidden = !h.mine;
+  editBtnTop.dataset.editHome = id;
+  const d = { ...DETAIL_SAMPLE, ...(HOME_DETAILS[id] || {}), ...(h.detail || {}) };
+  const c = h.crop;
+  const photo1 = `<img class="photo-fit" src="${h.photo}" alt="" style="${frameStyle(c)}">`;
+  const reviews = [...(userReviews[id] || []), ...d.reviews];
+  document.getElementById("detail").innerHTML = `
+    <section class="d-location">
+      <h1 class="t-title-medium">${esc(h.name)}</h1>
+      <p class="t-body-small">${esc(h.address)}</p>
+      <div class="d-meta">
+        <div class="rating-bar">${houseIcons(h.rating)}<span class="score t-label-medium" aria-hidden="true">${h.rating}\\5</span></div>
+        <span class="t-body-small">${nRev(h.reviews + (userReviews[id] || []).length)}</span>
+      </div>
+    </section>
+
+    <ul class="detail-photos" aria-label="Foto della casa">
+      ${h.photos ? h.photos.map((src, i) => `<li><img class="photo-fit" src="${src}" alt=""><button type="button" data-gallery="${i}" aria-label="Apri la foto ${i + 1} a schermo intero"></button></li>`).join("") : `
+      <li>${photo1}<button type="button" data-gallery="0" aria-label="Apri la foto 1 a schermo intero"></button></li>
+      <li><img class="photo-fit" src="${d.extraPhoto}" alt="" style="${frameStyle(FRAME_STD)}"><button type="button" data-gallery="1" aria-label="Apri la foto 2 a schermo intero"></button></li>`}
+    </ul>
+
+    <div class="contrib">
+      <div class="contrib-card"><p class="t-title-bold">${d.baths}</p><p class="t-body-small">Bagni</p></div>
+      <div class="contrib-card"><p class="t-title-bold">${d.bedrooms}</p><p class="t-body-small">Camere da letto</p></div>
+    </div>
+
+    <div class="score-list" aria-label="Valutazioni per categoria">
+      ${d.scores.map(([label, n]) => `<div class="score-row"><span class="t-body-medium">${label}</span>${houseIcons(n, "houses houses--plain")}<span class="t-label-medium" aria-hidden="true">${n}\\5</span></div>`).join("")}
+    </div>
+
+    <section class="d-section">
+      <h2 class="t-title-medium">${h.mine ? "La tua esperienza" : "L'esperienza di chi ci ha vissuto"}</h2>
+      <p class="t-body-small">${esc(d.experience)}</p>
+    </section>
+
+    <section class="d-section">
+      <h2 class="t-title-medium">Dove si trova?</h2>
+      <div class="map" aria-label="Mappa: ${esc(h.address)}">
+        <img class="map-bg photo-fit" src="${mapFor(id)}" alt="">
+        <img class="map-pin" src="assets/mappa-pin.svg" alt="" width="32.5" height="32.5">
+        <button class="map-open" type="button" data-map aria-label="Apri la mappa a tutto schermo"></button>
+      </div>
+      <p class="t-body-small">${esc(h.address)}</p>
+    </section>
+    ${h.mine ? "" : `
+    <section class="d-section">
+      <h2 class="t-title-medium">Recensioni</h2>
+      <ul class="review-list" id="review-list">${reviews.map((r) => reviewCard(id, r)).join("")}</ul>
+    </section>
+
+    <section class="d-section">
+      <h2 class="t-title-medium">Lascia la tua recensione</h2>
+      <form class="review-form" id="review-form">
+        <textarea class="review-input t-body-medium" id="review-text" aria-label="La tua recensione" placeholder="Condividi la tua esperienza con questo appartamento…">${esc(draft.text)}</textarea>
+        <div class="rate-box" id="rate-box">${rateRows()}</div>
+        <button class="submit-btn t-label-large${draftReady() ? " is-ready" : ""}" type="submit" id="review-submit">Invia recensione</button>
+      </form>
+    </section>
+
+    <section class="d-section">
+      <h2 class="t-title-medium">Inciucioni</h2>
+      ${allBadgesUnlocked() ? INCIUCIONI.map((r) => `
+      <div class="locked-card locked-card--unlocked">
+        <div class="inciucio">
+          <div class="review-author"><div class="avatar-sm t-label-large" aria-hidden="true">${esc(r.author.charAt(0))}</div><div><p class="t-title-small">${esc(r.author)}</p><p class="t-body-small">${esc(r.when)}</p></div></div>
+          <div class="rating-bar">${houseIcons(r.rating)}<span class="score t-label-medium" aria-hidden="true">${r.rating}\\5</span></div>
+          <p class="t-body-medium">${esc(r.text)}</p>
+        </div>
+      </div>`).join("") : `
+      <div class="locked-card">
+        <div class="locked-lines" aria-hidden="true"><span style="width:100%"></span><span style="width:280px"></span><span style="width:240px"></span><span style="width:100%"></span><span style="width:200px"></span><span style="width:260px"></span></div>
+        <div class="locked-msg"><img src="assets/icon-lock.svg" alt="" width="24" height="24"><p class="t-body-medium">Sblocca la sezione “Inciucioni” conquistando tutti i badge.</p></div>
+      </div>`}
+    </section>`}`;
+}
+
+// ---------- Galleria ----------
+// Foto della casa: quella della card, la seconda del dettaglio e la foto della galleria Figma.
+const galleryPhotos = (id) => homesById[id].photos || [homesById[id].photo, DETAIL_SAMPLE.extraPhoto, DETAIL_SAMPLE.galleryPhoto];
+let galleryIndex = 0;
+
+function renderGallery(id, start) {
+  const h = homesById[id];
+  const photos = galleryPhotos(id);
+  galleryIndex = Math.min(Math.max(start, 0), photos.length - 1);
+  document.getElementById("gallery").innerHTML = `
+    <section class="gallery-location">
+      <h1 class="t-title-medium">${esc(h.name)}</h1>
+      <p class="t-body-small">${esc(h.address)}</p>
+    </section>
+    <section class="gallery" aria-label="Foto">
+      <ul class="gallery-track" id="gallery-track" tabindex="0" aria-label="Foto di ${esc(h.name)}, scorri per cambiare">
+        ${photos.map((src, i) => `<li aria-label="Foto ${i + 1} di ${photos.length}"><img class="photo-fit" src="${src}" alt="" draggable="false" style="--zoom:1.03"></li>`).join("")}
+      </ul>
+      <div class="dots" role="group" aria-label="Scegli la foto">
+        ${photos.map((_, i) => `<button type="button" data-dot="${i}" aria-label="Foto ${i + 1}" aria-current="${i === galleryIndex}"></button>`).join("")}
+      </div>
+    </section>`;
+  const track = document.getElementById("gallery-track");
+  requestAnimationFrame(() => { track.scrollLeft = galleryIndex * track.clientWidth; });
+  track.addEventListener("scroll", () => {
+    const i = Math.round(track.scrollLeft / track.clientWidth);
+    if (i !== galleryIndex) setDot(i);
+  }, { passive: true });
+  track.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") goToPhoto(galleryIndex + 1);
+    if (e.key === "ArrowLeft") goToPhoto(galleryIndex - 1);
+  });
+}
+function setDot(i) {
+  galleryIndex = i;
+  document.querySelectorAll("[data-dot]").forEach((d) => d.setAttribute("aria-current", Number(d.dataset.dot) === i));
+}
+function goToPhoto(i) {
+  const track = document.getElementById("gallery-track");
+  const n = track.children.length;
+  i = Math.min(Math.max(i, 0), n - 1);
+  track.scrollTo({ left: i * track.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  setDot(i);
+}
+
+// ---------- Mappa a tutto schermo ----------
+// Mappa statica del design: trascinabile e zoomabile, con la mascotte al centro.
+const MAP_IMG_RATIO = 1552 / 1264;
+// Una mappa per ogni casa (stile della mappa Figma), con la via della casa sotto la mascotte.
+// "napoli-1" usa la mappa originale di Figma (Corso Umberto I). Le case aggiunte dall'utente usano la mappa della loro città.
+const HOME_MAPS = Object.fromEntries(["roma-1", "roma-2", "roma-moro", "roma-ostiense", "napoli-2", "milano-1", "milano-2", "milano-navigli", "torino-1", "torino-2"].map((id) => [id, `assets/mappa-${id}.png`]));
+HOME_MAPS["napoli-1"] = "assets/mappa-sedile-di-porto.png";
+const CITY_MAPS = { roma: HOME_MAPS["roma-1"], napoli: HOME_MAPS["napoli-1"], milano: HOME_MAPS["milano-1"], torino: HOME_MAPS["torino-1"] };
+const mapFor = (id) => HOME_MAPS[id] || CITY_MAPS[cityOf(homesById[id]).toLowerCase()] || DETAIL_SAMPLE.map;
+
+function renderMap(id) {
+  const h = homesById[id];
+  document.getElementById("map-title").textContent = h.name;
+  document.getElementById("map-address").textContent = h.address;
+  renderStaticMap(id);
+}
+
+function renderStaticMap(id) {
+  const layer = document.getElementById("map-layer");
+  layer.innerHTML = `<div class="map-canvas" id="map-canvas" role="application" aria-label="Mappa: trascina per spostarti, rotella o due dita per lo zoom">
+      <div class="map-world" id="map-world"><img src="${mapFor(id)}" alt="" draggable="false"><img class="pin" src="assets/mappa-pin-grande.svg" alt="" width="65" height="65"></div>
+    </div>`;
+  initPanZoom(document.getElementById("map-canvas"), document.getElementById("map-world"));
+}
+
+function initPanZoom(canvas, world) {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  const baseH = H, baseW = H * MAP_IMG_RATIO;          // come in Figma: la mappa è alta quanto lo schermo
+  world.style.width = baseW + "px"; world.style.height = baseH + "px";
+  let scale = 1;
+  let x = W / 2 - 0.417 * baseW, y = H / 2 - 0.509 * baseH;   // segnaposto al centro, come nel design
+  const clamp = () => {
+    const w = baseW * scale, hh = baseH * scale;
+    x = Math.min(0, Math.max(W - w, x));
+    y = Math.min(0, Math.max(H - hh, y));
+  };
+  const apply = () => { clamp(); world.style.transform = `translate(${x}px, ${y}px) scale(${scale})`; world.style.setProperty("--inv", 1 / scale); };
+  const zoomAt = (cx, cy, next) => {
+    next = Math.min(3, Math.max(1, next));
+    x = cx - (cx - x) * (next / scale); y = cy - (cy - y) * (next / scale); scale = next; apply();
+  };
+  apply();
+  const pts = new Map();
+  let last = null, lastDist = 0;
+  const rel = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, rel(e)); canvas.classList.add("is-dragging"); last = rel(e); lastDist = 0; });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, rel(e));
+    if (pts.size === 2) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (lastDist) zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, scale * d / lastDist);
+      lastDist = d;
+    } else {
+      const p = rel(e); x += p[0] - last[0]; y += p[1] - last[1]; last = p; apply();
+    }
+  });
+  const end = (e) => { pts.delete(e.pointerId); if (pts.size < 2) lastDist = 0; if (pts.size === 1) last = [...pts.values()][0]; if (!pts.size) canvas.classList.remove("is-dragging"); };
+  canvas.addEventListener("pointerup", end); canvas.addEventListener("pointercancel", end);
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); const [cx, cy] = rel(e); zoomAt(cx, cy, scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: false });
+  canvas.addEventListener("dblclick", (e) => { const [cx, cy] = rel(e); zoomAt(cx, cy, scale * 1.6); });
+}
+
+// ---------- Profili pubblici ----------
+// In Figma c'è un solo esempio (Martina): città, badge e numeri sono quelli del design, da sostituire con i dati reali.
+const EARNED_BADGES = {
+  "prima-voce": { title: "Prima voce", text: "Tre recensioni pubblicate.", icon: "assets/badge-prima-voce-attivo.svg" },
+  "voce-quartiere": { title: "Voce di quartiere", text: "Una recensione utile alla community.", icon: "assets/badge-voce-quartiere-attivo.svg" },
+};
+const people = {
+  giovanni: { name: "Giovanni", city: null, badges: ["prima-voce", "voce-quartiere"], reviews: 3, homes: 0 },
+  carlotta: { name: "Carlotta", city: null, badges: ["prima-voce", "voce-quartiere"], reviews: 3, homes: 0 },
+  marco: { name: "Marco", city: null, badges: ["prima-voce", "voce-quartiere"], reviews: 4, homes: 1 },
+  sofia: { name: "Sofia", city: null, badges: ["prima-voce"], reviews: 3, homes: 0 },
+  luca: { name: "Luca", city: null, badges: ["voce-quartiere"], reviews: 2, homes: 0 },
+  chiara: { name: "Chiara", city: null, badges: ["prima-voce"], reviews: 3, homes: 1 },
+  alessandro: { name: "Alessandro", city: null, badges: ["prima-voce", "voce-quartiere"], reviews: 5, homes: 0 },
+  martina: { name: "Martina", city: null, badges: ["voce-quartiere"], reviews: 2, homes: 0 },
+  davide: { name: "Davide", city: null, badges: ["prima-voce", "voce-quartiere"], reviews: 4, homes: 1 },
+  francesca: { name: "Francesca", city: null, badges: ["prima-voce"], reviews: 3, homes: 0 },
+  elena: { name: "Elena", city: null, badges: ["voce-quartiere"], reviews: 2, homes: 0 },
+  lorenzo: { name: "Lorenzo", city: null, badges: ["prima-voce"], reviews: 3, homes: 0 },
+  federico: { name: "Federico", city: null, badges: ["prima-voce", "voce-quartiere"], reviews: 6, homes: 1 },
+  sara: { name: "Sara", city: null, badges: ["prima-voce"], reviews: 3, homes: 0 },
+  simone: { name: "Simone", city: null, badges: ["voce-quartiere"], reviews: 1, homes: 0 },
+  beatrice: { name: "Beatrice", city: null, badges: ["prima-voce"], reviews: 3, homes: 0 },
+  andrea: { name: "Andrea", city: null, badges: ["prima-voce", "voce-quartiere"], reviews: 5, homes: 2 },
+  valentina: { name: "Valentina", city: null, badges: ["prima-voce", "voce-quartiere"], reviews: 4, homes: 0 },
+  tommaso: { name: "Tommaso", city: null, badges: ["prima-voce"], reviews: 3, homes: 1 },
+  alice: { name: "Alice", city: null, badges: ["voce-quartiere"], reviews: 2, homes: 0 },
+  matteo: { name: "Matteo", city: null, badges: ["prima-voce", "voce-quartiere"], reviews: 4, homes: 0 },
+  giorgia: { name: "Giorgia", city: null, badges: ["prima-voce"], reviews: 3, homes: 0 },
+};
+
+function renderPublicProfile(slug) {
+  const u = people[slug];
+  document.getElementById("public-profile").innerHTML = `
+    <section class="public-head">
+      <h1 class="t-title-bold">Profilo utente</h1>
+      <div class="public-id">
+        <div class="avatar-wrap"><div class="avatar t-title-bold" aria-hidden="true">${esc(u.name.charAt(0).toUpperCase())}</div></div>
+        <div class="account"><p class="t-title-small">${esc(u.name)}</p><p class="t-body-small">Fuorisede a ${esc(u.city || (currentHome && homesById[currentHome] ? cityOf(homesById[currentHome]) : "Milano"))}</p></div>
+      </div>
+    </section>
+    <section class="earned">
+      <h2 class="t-title-medium">Badge conquistati</h2>
+      <ul class="earned-list">
+        ${u.badges.map((id) => { const b = EARNED_BADGES[id]; return `<li class="earned-card"><img src="${b.icon}" alt="" width="65" height="65"><div><p class="t-title-small">${b.title}</p><p class="t-body-small">${b.text}</p></div></li>`; }).join("")}
+      </ul>
+    </section>
+    <div class="contrib">
+      <div class="contrib-card"><p class="t-title-bold">${u.reviews}</p><p class="t-body-small">Recensioni lasciate</p></div>
+      <div class="contrib-card"><p class="t-title-bold">${u.homes}</p><p class="t-body-small">Case inserite</p></div>
+    </div>`;
+}
+
+// ---------- Aggiungi casa ----------
+const addDraft = { photos: [], text: "", rates: {} };
+const cap = (t) => t.trim().replace(/\s+/g, " ").replace(/(^|\s)\S/g, (m) => m.toUpperCase());
+let editingId = null;   // ≠ null quando il modulo modifica una tua casa
+const addFields = () => ({
+  city: document.getElementById("add-city").value.trim(),
+  street: document.getElementById("add-street").value.trim(),
+  baths: document.getElementById("add-baths").value.trim(),
+  rooms: document.getElementById("add-rooms").value.trim(),
+});
+function step1Missing() {
+  const f = addFields(); const miss = [];
+  if (!addDraft.photos.length) miss.push("almeno una foto");
+  if (!f.city) miss.push("città");
+  if (!f.street) miss.push("via e numero civico");
+  if (!/^[1-9][0-9]?$/.test(f.baths)) miss.push("numero di bagni");
+  if (!/^[1-9][0-9]?$/.test(f.rooms)) miss.push("numero di stanze");
+  return miss;
+}
+const step2Ready = () => addDraft.text.trim() && RATE_LABELS.every((l) => addDraft.rates[l]);
+function updateAddButtons() {
+  const ready = step1Missing().length === 0 && !!step2Ready();
+  const btn = document.getElementById("add-publish");
+  btn.classList.toggle("is-ready", ready);
+  // In modifica "Salva modifiche" si può premere solo con tutto compilato: foto, campi, esperienza e voti.
+  btn.disabled = !!editingId && !ready;
+}
+function renderPhotoList() {
+  document.getElementById("photo-list").innerHTML = addDraft.photos.map((src, i) => `
+    <li class="photo-item"><img class="photo-fit" src="${src}" alt="Foto ${i + 1}">
+      <button class="photo-remove" type="button" data-remove-photo="${i}" aria-label="Rimuovi foto ${i + 1}"><img src="assets/icon-remove.svg" alt="" width="12.5" height="12.5"></button></li>`).join("");
+  updateAddButtons();
+}
+function renderAddRates() {
+  document.getElementById("add-rates").innerHTML = RATE_LABELS.map((label) => {
+    const v = addDraft.rates[label] || 0;
+    let btns = "";
+    for (let n = 1; n <= 5; n++) btns += `<button type="button" data-rate2="${label}" data-value="${n}" aria-label="${label}: ${n} su 5" aria-pressed="${v === n}"><img src="assets/${n <= v ? "rating-full" : "rating-empty"}.svg" alt="" width="13.2" height="14.29"></button>`;
+    return `<div class="score-row"><span class="t-body-medium" id="add-rate-${label.toLowerCase()}">${label}</span><div class="rate-houses" role="group" aria-labelledby="add-rate-${label.toLowerCase()}">${btns}</div><span class="t-label-medium" data-score="${label}">${v}\\5</span></div>`;
+  }).join("");
+}
+renderAddRates();
+
+document.getElementById("add-photos").addEventListener("change", (e) => {
+  [...e.target.files].filter((f) => f.type.startsWith("image/")).forEach((f) => addDraft.photos.push(URL.createObjectURL(f)));
+  e.target.value = "";
+  renderPhotoList();
+});
+document.getElementById("add-step1").addEventListener("input", (e) => {
+  if (e.target.id === "add-text") addDraft.text = e.target.value;
+  if (e.target.inputMode === "numeric") e.target.value = e.target.value.replace(/\D/g, "");
+  e.target.removeAttribute("aria-invalid");
+  updateAddButtons();
+});
+// Un solo invio per tutta la schermata: se manca qualcosa lo segnala e porta al primo punto da completare.
+document.getElementById("add-step1").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = addFields();
+  const checks = [["add-city", !f.city], ["add-street", !f.street], ["add-baths", !/^[1-9][0-9]?$/.test(f.baths)], ["add-rooms", !/^[1-9][0-9]?$/.test(f.rooms)], ["add-text", !addDraft.text.trim()]];
+  checks.forEach(([id, bad]) => bad ? document.getElementById(id).setAttribute("aria-invalid", "true") : document.getElementById(id).removeAttribute("aria-invalid"));
+  const missRates = RATE_LABELS.filter((l) => !addDraft.rates[l]);
+  const miss = [...step1Missing(), ...(addDraft.text.trim() ? [] : ["la tua esperienza"]), ...(missRates.length ? [`voto a ${missRates.join(", ")}`] : [])];
+  if (miss.length) {
+    toast(`Manca: ${miss.join(", ")}`);
+    const first = !addDraft.photos.length ? document.querySelector(".upload-btn") : checks.find(([, bad]) => bad) ? document.getElementById(checks.find(([, bad]) => bad)[0]) : document.getElementById("add-rates");
+    first.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    return;
+  }
+  publishHome();
+});
+
+// Modulo "Aggiungi" riusato anche per modificare una tua casa (editingId ≠ null).
+function resetAddForm() {
+  addDraft.photos = []; addDraft.text = ""; addDraft.rates = {};
+  document.getElementById("add-step1").reset();
+  document.querySelectorAll("#add-step1 [aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+  renderPhotoList(); renderAddRates(); updateAddButtons();
+}
+function setAddMode(id) {
+  editingId = id;
+  document.getElementById("add-heading").textContent = id ? "Modifica la tua casa" : "Come è stato viverci?";
+  document.getElementById("add-subheading").textContent = id ? "Aggiorna foto, informazioni e la tua esperienza." : "Aggiungi le informazioni della casa dove hai vissuto ed aiuta altri fuorisede a trovare la loro.";
+  document.getElementById("add-publish").textContent = id ? "Salva modifiche" : "Pubblica recensione";
+  document.getElementById("add-delete").hidden = !id;
+  document.querySelector(".add-actions").classList.toggle("is-editing", !!id);
+  resetAddForm();
+  if (!id) return;
+  const h = homesById[id];
+  addDraft.photos = [...h.photos];
+  addDraft.text = h.detail.experience;
+  addDraft.rates = Object.fromEntries(h.detail.scores);
+  document.getElementById("add-city").value = h.form.city;
+  document.getElementById("add-street").value = h.form.street;
+  document.getElementById("add-baths").value = h.form.baths;
+  document.getElementById("add-rooms").value = h.form.rooms;
+  document.getElementById("add-text").value = addDraft.text;
+  renderPhotoList(); renderAddRates(); updateAddButtons();
+}
+function removeFromCities(id) {
+  cities.forEach((c) => { c.ids = c.ids.filter((x) => x !== id); });
+  for (let i = cities.length - 1; i >= 0; i--) if (!cities[i].ids.length) cities.splice(i, 1);
+}
+function addToCity(id, city) {
+  const existing = cities.find((c) => c.title.toLowerCase() === `case a ${city}`.toLowerCase());
+  existing ? existing.ids.unshift(id) : cities.unshift({ title: `Case a ${city}`, ids: [id] });
+}
+function publishHome() {
+  const f = addFields();
+  const city = cap(f.city);
+  const vals = RATE_LABELS.map((l) => addDraft.rates[l]);
+  const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  const editing = editingId;
+  const id = editing || `nuova-${Date.now().toString(36)}`;
+  homesById[id] = {
+    name: `Appartamento a ${city}`, address: `${f.street}, ${city}`, rating: avg, reviews: 0,
+    photo: addDraft.photos[0], photos: [...addDraft.photos], crop: FRAME_CENTER, mine: true,
+    form: { city, street: f.street, baths: f.baths, rooms: f.rooms },
+    detail: { baths: Number(f.baths), bedrooms: Number(f.rooms), scores: RATE_LABELS.map((l) => [l, addDraft.rates[l]]), experience: addDraft.text.trim(), reviews: [] },
+  };
+  if (editing) {
+    // aggiorna anche la recensione che accompagnava la casa
+    const mineRev = (userReviews[id] || []).find((r) => r.mine && r.withHome);
+    if (mineRev) { mineRev.rating = avg; mineRev.text = addDraft.text.trim(); mineRev.when = "Modificata adesso"; }
+    removeFromCities(id);
+  } else {
+    userReviews[id] = [{ id: `mine-${Date.now()}`, mine: true, withHome: true, author: user.firstName, when: "Adesso", rating: avg, text: addDraft.text.trim(), up: 0, down: 0 }];
+    user.homesAdded += 1;
+    // "Recensioni lasciate" conta solo le recensioni scritte su case di altri: la casa inserita non la aumenta.
+  }
+  addToCity(id, city);
+  renderCities();
+  setAddMode(null);
+  if (editing) { history.replaceState(null, "", `#casa-${id}`); currentHome = null; show(`casa-${id}`); }
+  else location.hash = `casa-${id}`;
+  toast(editing ? "Modifiche salvate" : "Casa pubblicata, grazie!");
+}
+
+// ---------- Conferma ----------
+const confirmModal = document.getElementById("confirm-modal");
+let confirmAction = null, confirmOpener = null;
+function askConfirm(text, onConfirm) {
+  confirmOpener = document.activeElement;
+  confirmAction = onConfirm;
+  document.getElementById("confirm-text").textContent = text;
+  confirmModal.hidden = false;
+  confirmModal.querySelector(".btn[data-confirm-cancel]").focus();
+}
+function closeConfirm() { confirmModal.hidden = true; confirmAction = null; if (confirmOpener && document.contains(confirmOpener)) confirmOpener.focus(); }
+confirmModal.addEventListener("click", (e) => { if (e.target.closest("[data-confirm-cancel]")) closeConfirm(); });
+document.getElementById("confirm-ok").addEventListener("click", () => { const run = confirmAction; confirmOpener = null; closeConfirm(); if (run) run(); });
+confirmModal.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { e.preventDefault(); closeConfirm(); }
+  if (e.key === "Tab") {
+    const f = [...confirmModal.querySelectorAll("button.btn")];
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  }
+});
+
+// ---------- Le mie recensioni ----------
+let focusReview = null;   // recensione da mostrare dopo l'apertura del dettaglio
+function renderMyReviews() {
+  // Figma: UserReviews — le case su cui hai lasciato una recensione (una card per casa, la più recente prima)
+  const seen = new Set();
+  const items = myReviews().filter(({ homeId }) => !seen.has(homeId) && seen.add(homeId));
+  const box = document.getElementById("my-reviews");
+  box.classList.toggle("is-empty", items.length === 0);
+  if (!items.length) { box.innerHTML = `<div class="fav-empty"><img src="assets/mascotte-casa.svg" alt="" width="195" height="195"><h1 class="t-title-bold">Nessuna recensione</h1><p class="t-body-large">Non hai ancora lasciato recensioni sulle case di altri fuorisede.</p></div>`; return; }
+  box.innerHTML = `
+    <div class="results-head">
+      <div class="results-title"><h1 class="t-title-bold">Le mie recensioni</h1><span class="results-count results-count--primary">${items.length} ${items.length === 1 ? "casa" : "case"}</span></div>
+      <p class="t-body-small">Le recensioni che hai lasciato</p>
+    </div>
+    <ul class="fav-list">${items.map(({ homeId }) => card(homeId, "owned")).join("")}</ul>`;
+  // toccando la casa si apre il dettaglio direttamente sulla tua recensione
+  items.forEach(({ homeId, r }) => {
+    const link = box.querySelector(`[data-card="${homeId}"] .card-link`);
+    link.removeAttribute("data-open");
+    link.dataset.openReview = `${homeId}|${r.id}`;
+    link.setAttribute("aria-label", `${homesById[homeId].name}, apri la tua recensione`);
+  });
+}
+
+document.getElementById("add-delete").addEventListener("click", () => {
+  const id = editingId;
+  if (!id) return;
+  askConfirm("La tua casa verrà rimossa definitivamente dall’app.", () => { setAddMode(null); deleteHome(id); });
+});
+
+// ---------- Le tue case ----------
+const myHomeIds = () => Object.keys(homesById).filter((id) => homesById[id].mine);
+function renderMyHomes() {
+  const ids = myHomeIds();
+  const box = document.getElementById("my-homes");
+  box.classList.toggle("is-empty", ids.length === 0);
+  box.innerHTML = ids.length ? `
+    <div class="results-head">
+      <div class="results-title"><h1 class="t-title-bold">Le mie case</h1><span class="results-count results-count--primary">${ids.length} ${ids.length === 1 ? "casa" : "case"}</span></div>
+      <p class="t-body-small">Le case che hai inserito.</p>
+    </div>
+    <ul class="fav-list">${ids.map((id) => card(id, "owned")).join("")}</ul>` : `
+    <div class="fav-empty">
+      <img src="assets/mascotte-casa.svg" alt="" width="195" height="195">
+      <h1 class="t-title-bold">Nessuna casa inserita</h1>
+      <p class="t-body-large">Non hai ancora inserito case. Aggiungi quella in cui hai vissuto.</p>
+    </div>`;
+}
+function deleteHome(id) {
+  removeFromCities(id);
+  delete homesById[id];
+  delete userReviews[id];
+  liked.delete(id); store.set([...liked]);
+  user.homesAdded = Math.max(0, user.homesAdded - 1);
+  renderCities();
+  if (currentHome === id) currentHome = null;
+  location.hash = "mie-case";
+  toast("Casa eliminata");
+}
+
+// ---------- Risultati della ricerca ----------
+const slugify = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+let lastSearch = "";
+function homesInCity(city) {
+  const c = cities.find((x) => slugify(x.title.replace(/^Case a /i, "")) === slugify(city));
+  if (!c) return [];
+  // una sola card per casa (in Home alcune case di esempio sono ripetute)
+  const seen = new Set();
+  return c.ids.filter((id) => { const k = homesById[id].name + "|" + homesById[id].address; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+function renderResults(slug) {
+  const city = slugify(lastSearch) === slug ? cap(lastSearch) : cap(slug.replace(/-/g, " "));
+  const ids = homesInCity(city);
+  const box = document.getElementById("results");
+  box.classList.toggle("is-empty", ids.length === 0);
+  box.innerHTML = ids.length ? `
+    <div class="results-head">
+      <div class="results-title"><h1 class="t-title-bold">${esc(city)}</h1><span class="results-count">${ids.length} ${ids.length === 1 ? "casa" : "case"}</span></div>
+      <p class="t-body-small">Le esperienze di chi ci ha vissuto.</p>
+    </div>
+    <ul class="fav-list">${ids.map((id) => card(id, "wide")).join("")}</ul>` : `
+    <div class="fav-empty">
+      <img src="assets/mascotte-casa.svg" alt="" width="195" height="195">
+      <h1 class="t-title-bold">Nessuna casa a ${esc(city)}</h1>
+      <p class="t-body-large">Non ci sono ancora case inserite per questa città.</p>
+    </div>`;
+}
+
+const VIEWS = ["home", "preferiti", "badge", "profilo", "aggiungi", "mie-case", "mie-recensioni"];
+let lastTab = "home";
+let currentView = null;
+let detailScroll = 0;
+function show(view) {
+  let homeId = null;
+  let galleryStart = null;
+  const g = /^galleria-(.+)-(\d+)$/.exec(view);
+  const m = /^mappa-(.+)$/.exec(view);
+  if (g && homesById[g[1]]) { homeId = g[1]; galleryStart = Number(g[2]); view = "galleria"; }
+  else if (m && homesById[m[1]]) { homeId = m[1]; view = "mappa"; }
+  else if (/^risultati-[a-z0-9-]+$/.test(view)) { renderResults(view.slice(10)); view = "risultati"; }
+  else if (view === "demo-tutti-badge" || view === "demo-reset") {
+    demoAllBadges = view === "demo-tutti-badge";
+    try { demoAllBadges ? sessionStorage.setItem("sturcy-demo-badges", "1") : sessionStorage.removeItem("sturcy-demo-badges"); } catch {}
+    history.replaceState(null, "", "#badge"); view = "badge"; lastTab = "badge";
+  }
+  else if (view.startsWith("utente-") && people[view.slice(7)]) { renderPublicProfile(view.slice(7)); homeId = currentHome; view = "utente"; }
+  else if (view.startsWith("casa-") && homesById[view.slice(5)]) { homeId = view.slice(5); view = "dettaglio"; }
+  else if (view.startsWith("modifica-") && homesById[view.slice(9)]?.mine) { if (editingId !== view.slice(9)) setAddMode(view.slice(9)); view = "aggiungi"; }
+  else if (!VIEWS.includes(view)) view = "home";
+  else {
+    if (view === "aggiungi" && editingId) setAddMode(null);   // dalla tab "Aggiungi" si parte sempre da un modulo nuovo
+    lastTab = view === "mie-case" || view === "mie-recensioni" ? "profilo" : view;
+  }
+
+  const detailEl = document.querySelector('[data-view="dettaglio"]');
+  if (currentView === "dettaglio") detailScroll = detailEl.scrollTop;
+  // Tornando dalla galleria alla stessa casa il dettaglio resta com'era (scroll, voti e bozza).
+  const backFromGallery = view === "dettaglio" && (currentView === "galleria" || currentView === "mappa" || currentView === "utente") && homeId === currentHome;
+  if (view === "dettaglio" && !backFromGallery) {
+    if (homeId !== currentHome) draft = { text: "", rates: {} };
+    renderDetail(homeId);
+  }
+  if (view === "galleria" || view === "mappa") {
+    if (homeId !== currentHome) { draft = { text: "", rates: {} }; renderDetail(homeId); }
+  }
+  if (view === "galleria") renderGallery(homeId, galleryStart);
+  if (view !== "mappa") document.getElementById("map-layer").innerHTML = "";
+  document.getElementById("phone").classList.toggle("no-nav", view === "galleria" || view === "mappa");
+  document.querySelectorAll("[data-view]").forEach((el) => {
+    const active = el.dataset.view === view;
+    el.hidden = !active;
+    if (active) el.scrollTop = 0;
+  });
+  if (backFromGallery) detailEl.scrollTop = detailScroll;
+  if (view === "mappa") { currentView = view; renderMap(homeId); }
+  currentView = view;
+  document.querySelectorAll(".nav [data-tab]").forEach((b) => {
+    const active = b.dataset.tab === view;
+    active ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+    const img = b.querySelector("img");
+    if (img.dataset.on) img.src = active ? img.dataset.on : img.dataset.off;
+  });
+  if (view === "preferiti") renderFavorites();
+  if (view === "badge") renderBadges();
+  if (view === "profilo") renderProfile();
+  if (view === "mie-case") renderMyHomes();
+  if (view === "mie-recensioni") renderMyReviews();
+  if (view === "dettaglio" && focusReview) {
+    const el = document.getElementById(`rev-${focusReview}`);
+    focusReview = null;
+    if (el) requestAnimationFrame(() => el.scrollIntoView({ block: "center" }));   // solo scorrimento, nessun bordo
+  }
+}
+const route = () => show(location.hash.slice(1) || "home");
+window.addEventListener("hashchange", route);
+route();
+
+// ---------- Toast ----------
+// Nessun messaggio a comparsa dopo le azioni (richiesta dell'utente): la funzione resta ma non mostra nulla.
+function toast() {}
+
+// ---------- Interazioni ----------
+document.addEventListener("click", (e) => {
+  const likeBtn = e.target.closest("[data-like]");
+  if (likeBtn) {
+    const id = likeBtn.dataset.like;
+    const on = !liked.has(id);
+    const apripistaBefore = liked.size >= 3;
+    on ? liked.add(id) : liked.delete(id);
+    store.set([...liked]);
+    document.querySelectorAll(`[data-like="${id}"]`).forEach((b) => {
+      b.setAttribute("aria-pressed", on);
+      b.setAttribute("aria-label", on ? "Rimuovi dai preferiti" : "Aggiungi ai preferiti");
+    });
+    if (!on && likeBtn.closest('[data-view="preferiti"]')) renderFavorites();
+    if (!apripistaBefore && liked.size >= 3) toast("Badge sbloccato: Apripista");
+    else toast(on ? "Aggiunta ai preferiti" : "Rimossa dai preferiti");
+    return;
+  }
+  const open = e.target.closest("[data-open]");
+  if (open) {
+    e.preventDefault();
+    openedFromCard = true;
+    location.hash = `casa-${open.dataset.open}`;
+    return;
+  }
+  const gal = e.target.closest("[data-gallery]");
+  if (gal) {
+    openedGallery = true;
+    location.hash = `galleria-${currentHome}-${gal.dataset.gallery}`;
+    return;
+  }
+  const rm = e.target.closest("[data-remove-photo]");
+  if (rm) {
+    const i = Number(rm.dataset.removePhoto);
+    addDraft.photos.splice(i, 1);
+    renderPhotoList();
+    return;
+  }
+  const r2 = e.target.closest("[data-rate2]");
+  if (r2) {
+    const label = r2.dataset.rate2;
+    const value = addDraft.rates[label] === Number(r2.dataset.value) ? 0 : Number(r2.dataset.value);
+    if (value) addDraft.rates[label] = value; else delete addDraft.rates[label];
+    r2.parentElement.querySelectorAll("button").forEach((btn) => {
+      const n = Number(btn.dataset.value);
+      btn.setAttribute("aria-pressed", n === value);
+      btn.firstElementChild.src = `assets/${n <= value ? "rating-full" : "rating-empty"}.svg`;
+    });
+    document.querySelector(`[data-score="${label}"]`).textContent = `${value}\\5`;
+    updateAddButtons();
+    return;
+  }
+  const person = e.target.closest("[data-person]");
+  if (person) {
+    if (person.dataset.person === "me") { location.hash = "profilo"; return; }
+    openedPerson = true;
+    location.hash = `utente-${person.dataset.person}`;
+    return;
+  }
+  if (e.target.closest("[data-map]")) {
+    openedMap = true;
+    location.hash = `mappa-${currentHome}`;
+    return;
+  }
+  const dot = e.target.closest("[data-dot]");
+  if (dot) { goToPhoto(Number(dot.dataset.dot)); return; }
+  const openRev = e.target.closest("[data-open-review]");
+  if (openRev) {
+    const [homeId, revId] = openRev.dataset.openReview.split("|");
+    focusReview = revId; openedFromCard = true;
+    location.hash = `casa-${homeId}`;
+    return;
+  }
+  const editHome = e.target.closest("[data-edit-home]");
+  if (editHome) { location.hash = `modifica-${editHome.dataset.editHome}`; return; }
+  const delHome = e.target.closest("[data-delete-home]");
+  if (delHome) {
+    const id = delHome.dataset.deleteHome;
+    askConfirm("La tua casa verrà rimossa definitivamente dall’app.", () => deleteHome(id));
+    return;
+  }
+  const go = e.target.closest("[data-tab-go]");
+  if (go) { location.hash = go.dataset.tabGo; return; }
+  const del = e.target.closest("[data-delete-review]");
+  if (del) {
+    const homeId = currentHome, revId = del.dataset.deleteReview;
+    askConfirm("La tua recensione verrà rimossa definitivamente dall’app.", () => {
+      const list = userReviews[homeId] || [];
+      const i = list.findIndex((r) => r.id === revId);
+      if (i < 0) return;
+      list.splice(i, 1);
+      const scr = document.querySelector('[data-view="dettaglio"]');
+      const y = scr.scrollTop;
+      renderDetail(homeId);
+      scr.scrollTop = y;
+      toast("Recensione eliminata");
+    });
+    return;
+  }
+  const vote = e.target.closest("[data-vote]");
+  if (vote) {
+    const key = vote.dataset.key;
+    const current = vote.getAttribute("aria-pressed") === "true";
+    const occhio = badges.find((b) => b.id === "occhio-utile");
+    const wasDone = occhio.progress() >= occhio.goal;
+    if (current) delete myVotes[key]; else myVotes[key] = vote.dataset.vote;
+    saveVotes();
+    const n = usefulVotesGiven();
+    if (!wasDone && n >= occhio.goal) toast("Badge sbloccato: Occhio utile");
+    else if (vote.dataset.vote === "up" && !current && n < occhio.goal) toast(`Voto "Utile" dato: ${n} su ${occhio.goal} per Occhio utile`);
+    const y = document.querySelector('[data-view="dettaglio"]').scrollTop;
+    renderDetail(currentHome);
+    document.querySelector('[data-view="dettaglio"]').scrollTop = y;
+    return;
+  }
+  const rate = e.target.closest("[data-rate]");
+  if (rate) {
+    const label = rate.dataset.rate;
+    // Toccando di nuovo la casetta già selezionata il voto della riga si azzera.
+    const value = draft.rates[label] === Number(rate.dataset.value) ? 0 : Number(rate.dataset.value);
+    if (value) draft.rates[label] = value; else delete draft.rates[label];
+    if (RATE_LABELS.every((l) => draft.rates[l])) document.getElementById("rate-box").classList.remove("is-invalid");
+    // Aggiorna solo le icone della riga: niente ricostruzione della card, quindi nessuno spostamento.
+    rate.parentElement.querySelectorAll("button").forEach((btn) => {
+      const n = Number(btn.dataset.value);
+      btn.setAttribute("aria-pressed", n === value);
+      btn.firstElementChild.src = `assets/${n <= value ? "rating-full" : "rating-empty"}.svg`;
+    });
+    document.getElementById("review-submit").classList.toggle("is-ready", draftReady());
+    return;
+  }
+  const tab = e.target.closest("[data-tab]");
+  if (tab) {
+    const t = tab.dataset.tab;
+    if (VIEWS.includes(t)) {
+      if (location.hash.slice(1) !== t) location.hash = t; else show(t);
+    } else {
+      toast(`${tab.textContent.trim()}: schermata in arrivo`);
+    }
+  }
+});
+
+// Dettaglio: indietro, testo e invio recensione
+// Se il dettaglio è stato aperto da una card torna indietro nella cronologia, altrimenti all'ultima tab.
+let openedFromCard = false;
+let openedGallery = false;
+let openedMap = false;
+let openedPerson = false;
+document.getElementById("public-back").addEventListener("click", () => {
+  if (openedPerson) { openedPerson = false; history.back(); }
+  else location.hash = currentHome ? `casa-${currentHome}` : lastTab;
+});
+document.getElementById("map-close").addEventListener("click", () => {
+  if (openedMap) { openedMap = false; history.back(); }
+  else location.hash = `casa-${currentHome}`;
+});
+document.getElementById("gallery-back").addEventListener("click", () => {
+  if (openedGallery) { openedGallery = false; history.back(); }
+  else location.hash = `casa-${currentHome}`;
+});
+document.getElementById("detail-back").addEventListener("click", () => {
+  if (openedFromCard) { openedFromCard = false; history.back(); }
+  else location.hash = lastTab;
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id === "review-text") {
+    e.target.removeAttribute("aria-invalid");
+    draft.text = e.target.value;
+    document.getElementById("review-submit").classList.toggle("is-ready", draftReady());
+  }
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "review-form") return;
+  e.preventDefault();
+  if (!draft.text.trim()) { const t = document.getElementById("review-text"); t.setAttribute("aria-invalid", "true"); t.focus(); return; }
+  const missing = RATE_LABELS.filter((l) => !draft.rates[l]);
+  if (missing.length) { const box = document.getElementById("rate-box"); box.classList.add("is-invalid"); box.scrollIntoView({ block: "center" }); return; }
+  const vals = Object.values(draft.rates);
+  const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  const pb = badges.find((b) => b.id === "prima-voce"); const wasDone = pb.progress() >= pb.goal;
+  (userReviews[currentHome] ||= []).unshift({ id: `mine-${Date.now()}`, ts: Date.now(), mine: true, author: user.firstName, when: "Adesso", rating: avg, text: draft.text.trim(), up: 0, down: 0 });
+  draft = { text: "", rates: {} };
+  renderDetail(currentHome);
+  document.getElementById("review-list").scrollIntoView({ behavior: "smooth", block: "start" });
+  toast(!wasDone && pb.progress() >= pb.goal ? "Badge sbloccato: Prima voce" : "Recensione pubblicata");
+});
+
+// "Case inserite": attivo solo se hai inserito almeno una casa; apre "Le mie case" (Figma: AddedProperties), poi il dettaglio.
+document.getElementById("open-my-homes").addEventListener("click", () => {
+  const ids = myHomeIds();
+  openedMyHomes = true; location.hash = "mie-case";
+});
+let openedMyHomes = false;
+// "Recensioni lasciate": stesso criterio di "Case inserite" (attivo solo se ce n'è almeno una)
+let openedMyReviews = false;
+document.getElementById("open-my-reviews").addEventListener("click", () => {
+  openedMyReviews = true; location.hash = "mie-recensioni";
+});
+document.getElementById("my-reviews-back").addEventListener("click", () => {
+  if (openedMyReviews) { openedMyReviews = false; history.back(); } else location.hash = "profilo";
+});
+document.getElementById("my-homes-back").addEventListener("click", () => {
+  if (openedMyHomes) { openedMyHomes = false; history.back(); } else location.hash = "profilo";
+});
+
+// ---------- Modifica dati personali ----------
+const PF = { first: "firstName", last: "lastName", email: "email", phone: "phone", city: "studyCity" };
+const infoCard = document.getElementById("info-card");
+const infoForm = document.getElementById("info-form");
+const editBtn = document.getElementById("edit-profile");
+function setEditing(on) {
+  infoCard.classList.toggle("is-editing", on);
+  document.getElementById("info-list").hidden = on;
+  infoForm.hidden = !on;
+  editBtn.setAttribute("aria-pressed", on);
+  editBtn.setAttribute("aria-label", on ? "Chiudi modifica profilo" : "Modifica profilo");
+  document.getElementById("info-error").hidden = true;
+  if (on) {
+    Object.entries(PF).forEach(([k, f]) => { const el = document.getElementById(`pf-${k}`); el.value = user[f]; el.removeAttribute("aria-invalid"); });
+    document.getElementById("pf-first").focus();
+  }
+  updateInfoSave();
+}
+// "Salva" è attivo (ButtonActive) solo quando tutti i campi sono compilati; altrimenti ButtonDisabled.
+const infoComplete = () => Object.keys(PF).every((k) => document.getElementById(`pf-${k}`).value.trim() !== "");
+function updateInfoSave() {
+  const ok = infoComplete();
+  const btn = document.getElementById("info-save");
+  btn.disabled = !ok;
+  btn.classList.toggle("btn--active", ok);
+  btn.classList.toggle("btn--disabled", !ok);
+}
+editBtn.addEventListener("click", () => setEditing(editBtn.getAttribute("aria-pressed") !== "true"));
+document.getElementById("info-cancel").addEventListener("click", () => { setEditing(false); editBtn.focus(); });
+infoForm.addEventListener("input", (e) => { e.target.removeAttribute("aria-invalid"); updateInfoSave(); });
+infoForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!infoComplete()) return;
+  const v = Object.fromEntries(Object.keys(PF).map((k) => [k, document.getElementById(`pf-${k}`).value.trim().replace(/\s+/g, " ")]));
+  const errors = [];
+  if (!v.first) errors.push(["first", "Il nome non può essere vuoto."]);
+  if (!v.city) errors.push(["city", "Inserisci la città in cui studi."]);
+  if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) errors.push(["email", "L'email non è valida: controlla che contenga @ e un dominio, per esempio nome@esempio.it."]);
+  if (v.phone && !/^\+?[0-9 ]{6,16}$/.test(v.phone)) errors.push(["phone", "Il telefono può contenere solo numeri, spazi e il + iniziale."]);
+  Object.keys(PF).forEach((k) => { const el = document.getElementById(`pf-${k}`); errors.some(([f]) => f === k) ? el.setAttribute("aria-invalid", "true") : el.removeAttribute("aria-invalid"); });
+  const errEl = document.getElementById("info-error");
+  if (errors.length) { errEl.textContent = errors.map(([, m]) => m).join(" "); errEl.hidden = false; document.getElementById(`pf-${errors[0][0]}`).focus(); return; }
+  Object.entries(PF).forEach(([k, f]) => { user[f] = k === "first" || k === "last" || k === "city" ? cap(v[k]) : v[k]; });
+  try { localStorage.setItem("sturcy-profile", JSON.stringify(Object.fromEntries(Object.values(PF).map((f) => [f, user[f]])))); } catch {}
+  setEditing(false);
+  renderProfile();
+  renderBadges();
+  editBtn.focus();
+  toast("Dati aggiornati");
+});
+
+// ---------- Ricerca ----------
+// 1) SearchModal: si apre con il campo vuoto e "Cerca" spento
+// 2) SearchModalTyping: toccando il campo compare il cursore
+// 3) SearchModalSelected: con una città scritta o scelta tra i suggerimenti "Cerca" si accende
+const searchModal = document.getElementById("search-modal");
+const searchCity = document.getElementById("search-city");
+const searchGo = document.getElementById("search-go");
+let searchOpener = null;
+function updateSearchState() {
+  const v = searchCity.value.trim();
+  searchGo.setAttribute("aria-disabled", v ? "false" : "true");
+  searchGo.classList.toggle("btn--active", !!v);      // SearchModalSelected
+  searchGo.classList.toggle("btn--disabled", !v);     // SearchModal / SearchModalTyping
+  document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.city.toLowerCase() === v.toLowerCase()));
+}
+function openSearch() {
+  searchOpener = document.activeElement;
+  searchCity.value = "";
+  updateSearchState();
+  searchModal.hidden = false;
+  document.querySelector(".search-close").focus();
+}
+function closeSearch() {
+  searchModal.hidden = true;
+  if (searchOpener) searchOpener.focus();
+}
+document.getElementById("open-search").addEventListener("click", openSearch);
+searchModal.addEventListener("click", (e) => {
+  if (e.target.closest("[data-close-search]")) { closeSearch(); return; }
+  const chip = e.target.closest("[data-city]");
+  if (chip) {
+    // Toccando di nuovo la città già scelta la si deseleziona: il campo si svuota e "Cerca" torna ButtonDisabled.
+    const selected = chip.getAttribute("aria-pressed") === "true";
+    searchCity.value = selected ? "" : chip.dataset.city;
+    updateSearchState();
+  }
+});
+searchCity.addEventListener("input", updateSearchState);
+searchModal.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { e.preventDefault(); closeSearch(); }
+  if (e.key === "Tab") {   // il focus resta dentro la card
+    const f = [...searchModal.querySelectorAll("button, input")].filter((el) => !el.closest("[hidden]") && el.offsetParent);
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+document.getElementById("search-card").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = cap(searchCity.value);
+  if (!q) { searchCity.focus(); return; }
+  const slug = slugify(q);
+  if (!slug) { searchCity.focus(); return; }
+  searchOpener = null;
+  closeSearch();
+  lastSearch = q;
+  openedResults = true;
+  // con risultati → SearchResults, senza → SearchEmpty
+  if (location.hash.slice(1) === `risultati-${slug}`) show(`risultati-${slug}`); else location.hash = `risultati-${slug}`;
+});
+let openedResults = false;
+document.getElementById("results-back").addEventListener("click", () => {
+  if (openedResults) { openedResults = false; history.back(); }
+  else location.hash = "home";
+});
+</script>
