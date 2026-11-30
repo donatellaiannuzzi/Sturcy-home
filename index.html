@@ -1167,9 +1167,19 @@ function renderCities() {
 }
 renderCities();
 
+// Ricostruisce una lista in un contenitore nuovo: AutoAnimate anima solo le aggiunte e rimozioni singole.
+function freshList(id, html) {
+  const old = document.getElementById(id);
+  const el = old.cloneNode(false);
+  delete el.dataset.aa;
+  el.innerHTML = html;
+  old.replaceWith(el);
+  window.sturcyAutoAnimate?.(el);
+  return el;
+}
 function renderFavorites() {
   const ids = [...liked].filter((id) => homesById[id]);
-  document.getElementById("fav-list").innerHTML = ids.map((id) => card(id, "wide")).join("");
+  freshList("fav-list", ids.map((id) => card(id, "wide")).join(""));
   const empty = ids.length === 0;
   document.getElementById("fav-empty").hidden = !empty;
   document.getElementById("fav-header").hidden = empty;
@@ -1652,10 +1662,11 @@ function updateAddButtons() {
   // In modifica "Salva modifiche" si può premere solo con tutto compilato: foto, campi, esperienza e voti.
   btn.disabled = !!editingId && !ready;
 }
-function renderPhotoList() {
-  document.getElementById("photo-list").innerHTML = addDraft.photos.map((src, i) => `
+const photoItem = (src, i) => `
     <li class="photo-item"><img class="photo-fit" src="${src}" alt="Foto ${i + 1}">
-      <button class="photo-remove" type="button" data-remove-photo="${i}" aria-label="Rimuovi foto ${i + 1}"><img src="assets/icon-remove.svg" alt="" width="12.5" height="12.5"></button></li>`).join("");
+      <button class="photo-remove" type="button" data-remove-photo="${i}" aria-label="Rimuovi foto ${i + 1}"><img src="assets/icon-remove.svg" alt="" width="12.5" height="12.5"></button></li>`;
+function renderPhotoList() {
+  freshList("photo-list", addDraft.photos.map(photoItem).join(""));
   updateAddButtons();
 }
 function renderAddRates() {
@@ -1669,9 +1680,13 @@ function renderAddRates() {
 renderAddRates();
 
 document.getElementById("add-photos").addEventListener("change", (e) => {
-  [...e.target.files].filter((f) => f.type.startsWith("image/")).forEach((f) => addDraft.photos.push(URL.createObjectURL(f)));
+  const list = document.getElementById("photo-list");
+  [...e.target.files].filter((f) => f.type.startsWith("image/")).forEach((f) => {
+    addDraft.photos.push(URL.createObjectURL(f));
+    list.insertAdjacentHTML("beforeend", photoItem(addDraft.photos.at(-1), addDraft.photos.length - 1));
+  });
   e.target.value = "";
-  renderPhotoList();
+  updateAddButtons();
 });
 document.getElementById("add-step1").addEventListener("input", (e) => {
   if (e.target.id === "add-text") addDraft.text = e.target.value;
@@ -1877,6 +1892,7 @@ let lastTab = "home";
 let currentView = null;
 let detailScroll = 0;
 function show(view) {
+  const prevView = currentView;
   let homeId = null;
   let galleryStart = null;
   const g = /^galleria-(.+)-(\d+)$/.exec(view);
@@ -1931,33 +1947,14 @@ function show(view) {
   if (view === "profilo") renderProfile();
   if (view === "mie-case") renderMyHomes();
   if (view === "mie-recensioni") renderMyReviews();
+  // le card della schermata appena aperta entrano con il pop
+  if (view !== prevView || view === "dettaglio") popIn(document.querySelector(`[data-view="${view}"]`));
   if (view === "dettaglio" && focusReview) {
     const el = document.getElementById(`rev-${focusReview}`);
     focusReview = null;
     if (el) requestAnimationFrame(() => el.scrollIntoView({ block: "center" }));   // solo scorrimento, nessun bordo
   }
 }
-// Profondità delle schermate: le tab della barra in basso sono il livello 0.
-const VIEW_DEPTH = { "risultati": 1, "mie-case": 1, "mie-recensioni": 1, "dettaglio": 2, "galleria": 3, "mappa": 3, "utente": 3 };
-const viewDepth = (v) => (v === "aggiungi" && editingId) ? 3 : (VIEW_DEPTH[v] || 0);
-const route = () => {
-  const target = location.hash.slice(1) || "home";
-  const from = currentView;
-  if (!from || !document.startViewTransition || reduceMotion()) { show(target); return; }
-  // View Transitions API: avanti entra da destra, indietro da sinistra, tra le tab nessuna animazione.
-  document.startViewTransition(() => {
-    show(target);
-    const a = viewDepth(from), b = viewDepth(currentView);
-    document.documentElement.dataset.nav = from === currentView || a === b ? "none" : b > a ? "forward" : "back";
-  });
-};
-window.addEventListener("hashchange", route);
-route();
-
-// ---------- Toast ----------
-// Nessun messaggio a comparsa dopo le azioni (richiesta dell'utente): la funzione resta ma non mostra nulla.
-function toast() {}
-
 // ---------- Animazioni ----------
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 // CSS: riavvia un'animazione sull'elemento (anche toccando più volte di fila).
@@ -1982,6 +1979,21 @@ document.addEventListener("click", (e) => {
     return;
   }
 }, true);
+// Pop quando le card appaiono: entrano piccole, si ingrandiscono un attimo e si assestano (una dopo l'altra).
+const POP_IN = ".card, .review-card, .badge-card, .summary-card, .info-card, .earned-card, .contrib-card, .photo-item";
+const POP_IN_FRAMES = [{ transform: "scale(.92)", opacity: 0 }, { transform: "scale(1.03)", opacity: 1, offset: 0.6 }, { transform: "scale(1)", opacity: 1 }];
+function popInEl(el, delay = 0) {
+  if (!el || reduceMotion()) return;
+  el.animate(POP_IN_FRAMES, { duration: 300, delay, easing: "ease-out", fill: "backwards" });
+}
+function popIn(root) {
+  if (!root || reduceMotion()) return;
+  const box = root.getBoundingClientRect();
+  [...root.querySelectorAll(POP_IN)]
+    .filter((el) => { const r = el.getBoundingClientRect(); return r.width && r.bottom > box.top && r.top < box.bottom && r.right > box.left && r.left < box.right; })
+    .slice(0, 10)
+    .forEach((el, i) => popInEl(el, i * 40));
+}
 // Motion: le casette del voto si riempiono una dopo l'altra con effetto molla.
 function animateRating(row, value) {
   if (!window.Motion || reduceMotion() || !value) return;
@@ -1994,6 +2006,27 @@ function animateBadges() {
   gsap.from("#badge-list .progress-bar span", { width: 0, duration: 0.7, ease: "power2.out", stagger: 0.08 });   // al termine resta la larghezza reale
   gsap.from("#badge-list .badge-card.is-unlocked img", { scale: 0.8, duration: 0.45, ease: "back.out(2)", stagger: 0.08, clearProps: "transform" });
 }
+
+// Profondità delle schermate: le tab della barra in basso sono il livello 0.
+const VIEW_DEPTH = { "risultati": 1, "mie-case": 1, "mie-recensioni": 1, "dettaglio": 2, "galleria": 3, "mappa": 3, "utente": 3 };
+const viewDepth = (v) => (v === "aggiungi" && editingId) ? 3 : (VIEW_DEPTH[v] || 0);
+const route = () => {
+  const target = location.hash.slice(1) || "home";
+  const from = currentView;
+  if (!from || !document.startViewTransition || reduceMotion()) { show(target); return; }
+  // View Transitions API: avanti entra da destra, indietro da sinistra, tra le tab nessuna animazione.
+  document.startViewTransition(() => {
+    show(target);
+    const a = viewDepth(from), b = viewDepth(currentView);
+    document.documentElement.dataset.nav = from === currentView || a === b ? "none" : b > a ? "forward" : "back";
+  });
+};
+window.addEventListener("hashchange", route);
+route();
+
+// ---------- Toast ----------
+// Nessun messaggio a comparsa dopo le azioni (richiesta dell'utente): la funzione resta ma non mostra nulla.
+function toast() {}
 
 // ---------- Interazioni ----------
 document.addEventListener("click", (e) => {
@@ -2012,7 +2045,7 @@ document.addEventListener("click", (e) => {
     if (!on && likeBtn.closest('[data-view="preferiti"]')) {
       // la card esce dalla lista e le altre si richiudono (AutoAnimate); se era l'ultima compare lo stato vuoto
       likeBtn.closest("li").remove();
-      if (!document.querySelector("#fav-list > li")) renderFavorites();
+      if (!document.querySelector("#fav-list > li:not([data-aa-removing])")) setTimeout(renderFavorites, reduceMotion() ? 0 : 300);   // prima il pop di uscita, poi lo stato vuoto
     }
     if (!apripistaBefore && liked.size >= 3) toast("Badge sbloccato: Apripista");
     else toast(on ? "Aggiunta ai preferiti" : "Rimossa dai preferiti");
@@ -2194,6 +2227,7 @@ document.addEventListener("submit", (e) => {
   draft = { text: "", rates: {} };
   renderDetail(currentHome);
   document.getElementById("review-list").scrollIntoView({ behavior: "smooth", block: "start" });
+  popInEl(document.querySelector("#review-list > li"), 150);   // la recensione appena pubblicata entra con il pop
   toast(!wasDone && pb.progress() >= pb.goal ? "Badge sbloccato: Prima voce" : "Recensione pubblicata");
 });
 
@@ -2335,7 +2369,18 @@ document.getElementById("results-back").addEventListener("click", () => {
 <!-- AutoAnimate: anima le liste quando un elemento viene tolto -->
 <script type="module">
   import autoAnimate from "./vendor/auto-animate/auto-animate.min.js";
-  window.sturcyAutoAnimate = (el) => { if (el && !el.dataset.aa) { el.dataset.aa = "1"; autoAnimate(el, { duration: 250, easing: "ease-out", disrespectUserMotionPreference: false }); } };
+  // Stesso "pop" del cuore: chi entra cresce e si assesta, chi esce fa un piccolo pop e si rimpicciolisce, gli altri scorrono al loro posto.
+  const popPlugin = (el, action, oldCoords, newCoords) => {
+    let frames;
+    if (action === "add") frames = [{ transform: "scale(.9)", opacity: 0 }, { transform: "scale(1.04)", opacity: 1, offset: 0.6 }, { transform: "scale(1)", opacity: 1 }];
+    else if (action === "remove") frames = [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(1.04)", opacity: 1, offset: 0.35 }, { transform: "scale(.85)", opacity: 0 }];
+    else {
+      const dx = oldCoords.left - newCoords.left, dy = oldCoords.top - newCoords.top;
+      frames = [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0, 0)" }];
+    }
+    return new KeyframeEffect(el, frames, { duration: 280, easing: "ease-out" });
+  };
+  window.sturcyAutoAnimate = (el) => { if (el && !el.dataset.aa) { el.dataset.aa = "1"; autoAnimate(el, popPlugin); } };
   ["fav-list", "photo-list"].forEach((id) => window.sturcyAutoAnimate(document.getElementById(id)));
   window.sturcyAutoAnimate(document.getElementById("review-list"));
 </script>
