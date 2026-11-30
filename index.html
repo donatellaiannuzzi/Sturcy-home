@@ -1984,8 +1984,8 @@ document.addEventListener("click", (e) => {
   }
 }, true);
 // Pop quando le card appaiono: entrano piccole, si ingrandiscono un attimo e si assestano (una dopo l'altra).
-// Solo elementi cliccabili (più le sezioni della Home): niente pop su card informative come bagni, camere, badge, dati personali e recensioni altrui.
-const POP_IN = ".city, .fav-list > .card, .summary-card, .my-review, .photo-item";   // nei caroselli si anima la riga intera, non la singola card
+// Solo elementi cliccabili (più le sezioni della Home): niente pop su card informative come bagni, camere, badge e recensioni altrui.
+const POP_IN = ".city, .fav-list > .card, .info-card, .summary-card, .my-review, .photo-item";   // nei caroselli si anima la riga intera, non la singola card
 const POP_IN_FRAMES = [{ transform: "scale(.92)", opacity: 0 }, { transform: "scale(1.03)", opacity: 1, offset: 0.6 }, { transform: "scale(1)", opacity: 1 }];
 function popInEl(el, delay = 0) {
   if (!el || reduceMotion()) return;
