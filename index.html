@@ -161,7 +161,7 @@ input:focus::placeholder, textarea:focus::placeholder { color: transparent !impo
 .search input::placeholder { color: var(--primary); opacity: 1; }
 
 /* Caroselli città */
-.city { display: flex; flex-direction: column; gap: var(--space-s); }
+.city { display: flex; flex-direction: column; gap: var(--space-s); transform-origin: 0 50%; }   /* il pop della riga parte dal bordo sinistro */
 .city h2 { margin: 0; }
 .carousel {
   display: flex;
@@ -735,12 +735,12 @@ button.review-author:focus-visible { outline: 2px solid var(--primary); outline-
 ::view-transition-group(sturcy-screen) { overflow: clip; }   /* la schermata scorre solo dentro il telefono */
 @keyframes vt-in-right  { from { transform: translateX(40px); opacity: 0; } }
 @keyframes vt-in-left   { from { transform: translateX(-40px); opacity: 0; } }
-@keyframes vt-out-left  { to { transform: translateX(-40px); opacity: 0; } }
-@keyframes vt-out-right { to { transform: translateX(40px); opacity: 0; } }
-html[data-nav="forward"]::view-transition-new(sturcy-screen), html[data-nav="forward"]::view-transition-new(sturcy-topbar) { animation: vt-in-right .26s ease-out both; }
-html[data-nav="forward"]::view-transition-old(sturcy-screen), html[data-nav="forward"]::view-transition-old(sturcy-topbar) { animation: vt-out-left .26s ease-out both; }
-html[data-nav="back"]::view-transition-new(sturcy-screen), html[data-nav="back"]::view-transition-new(sturcy-topbar) { animation: vt-in-left .26s ease-out both; }
-html[data-nav="back"]::view-transition-old(sturcy-screen), html[data-nav="back"]::view-transition-old(sturcy-topbar) { animation: vt-out-right .26s ease-out both; }
+@keyframes vt-out-left  { to { opacity: 0; } }
+@keyframes vt-out-right { to { opacity: 0; } }
+html[data-nav="forward"]::view-transition-new(sturcy-screen), html[data-nav="forward"]::view-transition-new(sturcy-topbar) { animation: vt-in-right .26s ease-out .06s both; }
+html[data-nav="forward"]::view-transition-old(sturcy-screen), html[data-nav="forward"]::view-transition-old(sturcy-topbar) { animation: vt-out-left .12s ease-out both; }   /* la vecchia sparisce subito: nessuna sovrapposizione */
+html[data-nav="back"]::view-transition-new(sturcy-screen), html[data-nav="back"]::view-transition-new(sturcy-topbar) { animation: vt-in-left .26s ease-out .06s both; }
+html[data-nav="back"]::view-transition-old(sturcy-screen), html[data-nav="back"]::view-transition-old(sturcy-topbar) { animation: vt-out-right .12s ease-out both; }
 html[data-nav="none"]::view-transition-old(*), html[data-nav="none"]::view-transition-new(*), html[data-nav="none"]::view-transition-group(*) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .like.is-popping, .vote-icon.is-popping, .vote .is-bumping, .is-popping, .is-popping-m, .is-popping-l { animation: none; }
@@ -1948,7 +1948,8 @@ function show(view) {
   if (view === "mie-case") renderMyHomes();
   if (view === "mie-recensioni") renderMyReviews();
   // le card della schermata appena aperta entrano con il pop
-  if (view !== prevView || view === "dettaglio") popIn(document.querySelector(`[data-view="${view}"]`));
+  const goingBack = prevView && viewDepth(view) < viewDepth(prevView);
+  if (!goingBack && (view !== prevView || view === "dettaglio")) popIn(document.querySelector(`[data-view="${view}"]`));
   if (view === "dettaglio" && focusReview) {
     const el = document.getElementById(`rev-${focusReview}`);
     focusReview = null;
@@ -1980,7 +1981,7 @@ document.addEventListener("click", (e) => {
   }
 }, true);
 // Pop quando le card appaiono: entrano piccole, si ingrandiscono un attimo e si assestano (una dopo l'altra).
-const POP_IN = ".card, .review-card, .badge-card, .summary-card, .info-card, .earned-card, .contrib-card, .photo-item";
+const POP_IN = ".city, .fav-list > .card, .review-card, .badge-card, .summary-card, .info-card, .earned-card, .contrib-card, .photo-item";   // nei caroselli si anima la riga intera, non la singola card
 const POP_IN_FRAMES = [{ transform: "scale(.92)", opacity: 0 }, { transform: "scale(1.03)", opacity: 1, offset: 0.6 }, { transform: "scale(1)", opacity: 1 }];
 function popInEl(el, delay = 0) {
   if (!el || reduceMotion()) return;
