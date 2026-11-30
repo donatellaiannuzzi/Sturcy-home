@@ -728,9 +728,6 @@ button.review-author:focus-visible { outline: 2px solid var(--primary); outline-
 @keyframes sturcy-pop-m { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
 @keyframes sturcy-pop-l { 0% { transform: scale(1); } 40% { transform: scale(1.03); } 100% { transform: scale(1); } }
 .is-popping-m { animation: sturcy-pop-m .28s cubic-bezier(.3, .7, .4, 1.4); }
-/* la freccia indietro è un'icona specchiata: il pop mantiene lo specchio, così punta sempre a sinistra */
-@keyframes sturcy-pop-mirror { 0% { transform: scale(-1, 1); } 40% { transform: scale(-1.22, 1.22); } 100% { transform: scale(-1, 1); } }
-.back-btn img.is-popping { animation-name: sturcy-pop-mirror; }
 .is-popping-l { animation: sturcy-pop-l .28s cubic-bezier(.3, .7, .4, 1.4); }
 @keyframes sturcy-count { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
 .vote .is-bumping { display: inline-block; animation: sturcy-count .22s ease-out; }
@@ -1972,7 +1969,7 @@ function playAnim(el, cls) {
 }
 // Stesso "pop" del cuore su tutti gli elementi cliccabili: pieno sulle icone, più leggero su bottoni e card grandi.
 const POP_TARGETS = [
-  [".nav [data-tab], .back-btn, .top-edit, .edit-btn, .search-close, .map-close, .review-delete", "img", "is-popping"],
+  [".nav [data-tab], .top-edit, .edit-btn, .search-close, .map-close, .review-delete", "img", "is-popping"],   // la freccia indietro resta sempre ferma
   [".photo-remove", null, "is-popping"],
   [".btn", null, "is-popping-m"],
   [".submit-btn, .summary-card, .upload-btn", null, "is-popping-l"],   // niente pop su "Cerca una città": si vedrebbe dietro la finestra che si apre
