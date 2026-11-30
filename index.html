@@ -1972,7 +1972,7 @@ const POP_TARGETS = [
   [".nav [data-tab], .back-btn, .top-edit, .edit-btn, .search-close, .map-close, .review-delete", "img", "is-popping"],
   [".photo-remove", null, "is-popping"],
   [".btn", null, "is-popping-m"],
-  [".submit-btn, .summary-card, .search-open, .upload-btn", null, "is-popping-l"],
+  [".submit-btn, .summary-card, .upload-btn", null, "is-popping-l"],   // niente pop su "Cerca una città": si vedrebbe dietro la finestra che si apre
 ];
 document.addEventListener("click", (e) => {
   for (const [sel, inner, cls] of POP_TARGETS) {
