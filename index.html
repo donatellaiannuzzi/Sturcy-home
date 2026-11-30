@@ -395,22 +395,6 @@ button.contrib-card:focus-visible { outline: 2px solid var(--primary); outline-o
 .results-head { display: flex; flex-direction: column; gap: var(--space-s); }
 .results-title { display: flex; align-items: center; justify-content: space-between; gap: var(--space-m); }
 .results-count { font-size: 12px; color: var(--on-surface-variant); white-space: nowrap; }
-/* Filtri attivi: icona con fondo rosa, come la penna in modifica */
-.top-edit[aria-pressed="true"] img { background: var(--secondary); border-radius: var(--radius); }
-/* Schermata Filtri */
-.filters { display: flex; flex-direction: column; gap: var(--space-l); padding: 0 var(--gutter) var(--space-l) 0; }
-.filters h1, .filters h2, .filters p { margin: 0; }
-.filters h2 { color: var(--primary); }
-.filters-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-m); }
-.filter-group { display: flex; flex-direction: column; gap: var(--space-m); }
-.filter-rating { display: flex; align-items: center; gap: var(--space-l); min-height: 38px; }
-.rate-houses.rate-houses--big { gap: 8px; }
-.rate-houses.rate-houses--big button { width: 24px; height: 26px; }
-.rate-houses.rate-houses--big button::after { inset: -6px -4px; }
-.rate-houses.rate-houses--big button img { left: 0; top: 0; width: 24px; height: 26px; }
-.filters-apply { width: 100%; max-width: var(--button-big-w); height: var(--button-big-h); padding: 0 10px; margin-top: var(--space-m); }
-.filters-apply:disabled { background: var(--surface-container-disabled); color: var(--on-surface-container-disabled); cursor: default; }
-.results-filtered-empty { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-m); padding: var(--space-l) 0; }
 .results.is-empty { justify-content: center; padding-top: 24px; }
 .results-count--primary { color: var(--primary); }
 /* Le mie recensioni: card recensione con la casa a cui si riferisce */
@@ -913,47 +897,7 @@ button.review-author:focus-visible { outline: 2px solid var(--primary); outline-
       <div class="results" id="results"></div>
     </main>
     <!-- Top bar della schermata qui sopra: fuori dall'area che scorre -->
-    <div class="detail-top"><button class="back-btn" type="button" id="results-back" aria-label="Indietro"><img src="assets/icon-back.svg" alt="" width="43" height="29"></button><button class="top-edit" type="button" id="results-filters" aria-label="Filtri" aria-pressed="false"><img src="assets/icon-filters.svg" alt="" width="43" height="29"></button></div>
-
-    <!-- Schermata Filtri (dai risultati di ricerca; componenti del design system) -->
-    <main class="screen screen--detail" data-view="filtri" hidden>
-      <div class="filters">
-        <div class="filters-head">
-          <div><h1 class="t-title-bold">Filtri</h1><p class="t-body-small" id="filters-city">Case a Roma</p></div>
-          <button class="btn btn--small btn--disabled t-label-large" type="button" id="filters-reset" data-filters-reset disabled>Azzera</button>
-        </div>
-        <section class="filter-group" aria-labelledby="f-sort">
-          <h2 class="t-title-medium" id="f-sort">Ordina per</h2>
-          <div class="chips">
-            <button type="button" class="btn btn--small btn--disactive chip t-label-large" data-filter-sort="rating" aria-pressed="false">Più votate</button>
-            <button type="button" class="btn btn--small btn--disactive chip t-label-large" data-filter-sort="reviews" aria-pressed="false">Più recensite</button>
-          </div>
-        </section>
-        <section class="filter-group" aria-labelledby="f-rating">
-          <h2 class="t-title-medium" id="f-rating">Voto minimo</h2>
-          <div class="filter-rating">
-            <div class="rate-houses rate-houses--big" role="group" aria-labelledby="f-rating" id="filter-rating"></div>
-            <span class="t-body-medium" id="filter-rating-label">Qualsiasi</span>
-          </div>
-        </section>
-        <section class="filter-group" aria-labelledby="f-baths">
-          <h2 class="t-title-medium" id="f-baths">Bagni</h2>
-          <div class="chips">
-            <button type="button" class="btn btn--small btn--disactive chip t-label-large" data-filter-baths="1" aria-pressed="false">1 o più</button>
-            <button type="button" class="btn btn--small btn--disactive chip t-label-large" data-filter-baths="2" aria-pressed="false">2 o più</button>
-          </div>
-        </section>
-        <section class="filter-group" aria-labelledby="f-rooms">
-          <h2 class="t-title-medium" id="f-rooms">Camere da letto</h2>
-          <div class="chips">
-            <button type="button" class="btn btn--small btn--disactive chip t-label-large" data-filter-rooms="2" aria-pressed="false">2 o più</button>
-            <button type="button" class="btn btn--small btn--disactive chip t-label-large" data-filter-rooms="3" aria-pressed="false">3 o più</button>
-          </div>
-        </section>
-        <button class="submit-btn filters-apply is-ready t-label-large" type="button" id="filters-apply">Mostra case</button>
-      </div>
-    </main>
-    <div class="detail-top"><button class="back-btn" type="button" id="filters-back" aria-label="Indietro"><img src="assets/icon-back.svg" alt="" width="43" height="29"></button></div>
+    <div class="detail-top"><button class="back-btn" type="button" id="results-back" aria-label="Indietro"><img src="assets/icon-back.svg" alt="" width="43" height="29"></button></div>
 
     <!-- Galleria foto (Figma: PhotoGallery) -->
     <main class="screen screen--detail" data-view="galleria" hidden>
@@ -1939,61 +1883,17 @@ function homesInCity(city) {
   const seen = new Set();
   return c.ids.filter((id) => { const k = homesById[id].name + "|" + homesById[id].address; if (seen.has(k)) return false; seen.add(k); return true; });
 }
-// ---------- Filtri dei risultati ----------
-const FILTERS = { sort: null, minRating: 0, baths: 0, rooms: 0 };
-const filtersActive = () => !!(FILTERS.sort || FILTERS.minRating || FILTERS.baths || FILTERS.rooms);
-const bathsOf = (id) => homesById[id].detail?.baths ?? HOME_DETAILS[id]?.baths ?? DETAIL_SAMPLE.baths;
-const roomsOf = (id) => homesById[id].detail?.bedrooms ?? HOME_DETAILS[id]?.bedrooms ?? DETAIL_SAMPLE.bedrooms;
-const reviewsOf = (id) => homesById[id].reviews + (userReviews[id] || []).length;
-function applyFilters(ids) {
-  let out = ids.filter((id) => homesById[id].rating >= FILTERS.minRating && bathsOf(id) >= FILTERS.baths && roomsOf(id) >= FILTERS.rooms);
-  if (FILTERS.sort === "rating") out = [...out].sort((a, b) => homesById[b].rating - homesById[a].rating || reviewsOf(b) - reviewsOf(a));
-  if (FILTERS.sort === "reviews") out = [...out].sort((a, b) => reviewsOf(b) - reviewsOf(a));
-  return out;
-}
-const cityFromSlug = (slug) => slugify(lastSearch) === slug ? cap(lastSearch) : cap(slug.replace(/-/g, " "));
-let resultsSlug = null;
-function renderFilters(slug) {
-  resultsSlug = slug;
-  const city = cityFromSlug(slug);
-  document.getElementById("filters-city").textContent = `Case a ${city}`;
-  document.querySelectorAll("[data-filter-sort]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.filterSort === FILTERS.sort));
-  document.querySelectorAll("[data-filter-baths]").forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.filterBaths) === FILTERS.baths));
-  document.querySelectorAll("[data-filter-rooms]").forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.filterRooms) === FILTERS.rooms));
-  let houses = "";
-  for (let n = 1; n <= 5; n++) houses += `<button type="button" data-filter-rating="${n}" aria-label="Voto minimo ${n} su 5" aria-pressed="${FILTERS.minRating === n}"><img src="assets/${n <= FILTERS.minRating ? "rating-full" : "rating-empty"}.svg" alt="" width="24" height="26"></button>`;
-  document.getElementById("filter-rating").innerHTML = houses;
-  document.getElementById("filter-rating-label").textContent = FILTERS.minRating ? `${FILTERS.minRating}\\5 o più` : "Qualsiasi";
-  const reset = document.getElementById("filters-reset");
-  reset.disabled = !filtersActive();
-  reset.classList.toggle("btn--disabled", !filtersActive());
-  reset.classList.toggle("btn--disactive", filtersActive());
-  const n = applyFilters(homesInCity(city)).length;
-  const apply = document.getElementById("filters-apply");
-  apply.disabled = n === 0;
-  apply.textContent = n ? `Mostra ${n} ${n === 1 ? "casa" : "case"}` : "Nessuna casa con questi filtri";
-}
 function renderResults(slug) {
-  resultsSlug = slug;
-  const city = cityFromSlug(slug);
-  const all = homesInCity(city);
-  const ids = applyFilters(all);
+  const city = slugify(lastSearch) === slug ? cap(lastSearch) : cap(slug.replace(/-/g, " "));
+  const ids = homesInCity(city);
   const box = document.getElementById("results");
-  box.classList.toggle("is-empty", all.length === 0);
-  const fbtn = document.getElementById("results-filters");
-  fbtn.hidden = all.length === 0;
-  fbtn.setAttribute("aria-pressed", filtersActive());
-  fbtn.setAttribute("aria-label", filtersActive() ? "Filtri (attivi)" : "Filtri");
-  box.innerHTML = all.length ? `
+  box.classList.toggle("is-empty", ids.length === 0);
+  box.innerHTML = ids.length ? `
     <div class="results-head">
       <div class="results-title"><h1 class="t-title-bold">${esc(city)}</h1><span class="results-count">${ids.length} ${ids.length === 1 ? "casa" : "case"}</span></div>
       <p class="t-body-small">Le esperienze di chi ci ha vissuto.</p>
     </div>
-    ${ids.length ? `<ul class="fav-list">${ids.map((id) => card(id, "wide")).join("")}</ul>` : `
-    <div class="results-filtered-empty">
-      <p class="t-body-large">Nessuna casa a ${esc(city)} con questi filtri.</p>
-      <button class="btn btn--small btn--active t-label-large" type="button" data-filters-reset>Azzera filtri</button>
-    </div>`}` : `
+    <ul class="fav-list">${ids.map((id) => card(id, "wide")).join("")}</ul>` : `
     <div class="fav-empty">
       <img src="assets/mascotte-casa.svg" alt="" width="195" height="195">
       <h1 class="t-title-bold">Nessuna casa a ${esc(city)}</h1>
@@ -2014,7 +1914,6 @@ function show(view) {
   if (g && homesById[g[1]]) { homeId = g[1]; galleryStart = Number(g[2]); view = "galleria"; }
   else if (m && homesById[m[1]]) { homeId = m[1]; view = "mappa"; }
   else if (/^risultati-[a-z0-9-]+$/.test(view)) { renderResults(view.slice(10)); view = "risultati"; }
-  else if (/^filtri-[a-z0-9-]+$/.test(view)) { renderFilters(view.slice(7)); view = "filtri"; }
   else if (view === "demo-tutti-badge" || view === "demo-reset") {
     demoAllBadges = view === "demo-tutti-badge";
     try { demoAllBadges ? sessionStorage.setItem("sturcy-demo-badges", "1") : sessionStorage.removeItem("sturcy-demo-badges"); } catch {}
@@ -2140,7 +2039,7 @@ function animateBadges() {
 }
 
 // Profondità delle schermate: le tab della barra in basso sono il livello 0.
-const VIEW_DEPTH = { "filtri": 2, "risultati": 1, "mie-case": 1, "mie-recensioni": 1, "dettaglio": 2, "galleria": 3, "mappa": 3, "utente": 3 };
+const VIEW_DEPTH = { "risultati": 1, "mie-case": 1, "mie-recensioni": 1, "dettaglio": 2, "galleria": 3, "mappa": 3, "utente": 3 };
 const viewDepth = (v) => (v === "aggiungi" && editingId) ? 3 : (VIEW_DEPTH[v] || 0);
 const route = () => show(location.hash.slice(1) || "home");
 window.addEventListener("hashchange", route);
@@ -2435,7 +2334,7 @@ function updateSearchState() {
   searchGo.setAttribute("aria-disabled", v ? "false" : "true");
   searchGo.classList.toggle("btn--active", !!v);      // SearchModalSelected
   searchGo.classList.toggle("btn--disabled", !v);     // SearchModal / SearchModalTyping
-  document.querySelectorAll(".chip[data-city]").forEach((c) => c.setAttribute("aria-pressed", c.dataset.city.toLowerCase() === v.toLowerCase()));
+  document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.city.toLowerCase() === v.toLowerCase()));
 }
 function openSearch() {
   searchOpener = document.activeElement;
@@ -2483,26 +2382,6 @@ document.getElementById("search-card").addEventListener("submit", (e) => {
   if (location.hash.slice(1) === `risultati-${slug}`) show(`risultati-${slug}`); else location.hash = `risultati-${slug}`;
 });
 let openedResults = false;
-// ---------- Filtri: apertura, scelte e chiusura ----------
-let openedFilters = false;
-const closeFilters = () => { if (openedFilters) { openedFilters = false; history.back(); } else location.hash = `risultati-${resultsSlug}`; };
-document.getElementById("results-filters").addEventListener("click", () => { openedFilters = true; location.hash = `filtri-${resultsSlug}`; });
-document.getElementById("filters-back").addEventListener("click", closeFilters);
-document.getElementById("filters-apply").addEventListener("click", closeFilters);
-document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-filter-sort], [data-filter-rating], [data-filter-baths], [data-filter-rooms], [data-filters-reset]");
-  if (!t || t.disabled) return;
-  // toccando di nuovo una scelta già attiva si toglie
-  if (t.dataset.filterSort) FILTERS.sort = FILTERS.sort === t.dataset.filterSort ? null : t.dataset.filterSort;
-  if (t.dataset.filterRating) { const n = Number(t.dataset.filterRating); FILTERS.minRating = FILTERS.minRating === n ? 0 : n; }
-  if (t.dataset.filterBaths) { const n = Number(t.dataset.filterBaths); FILTERS.baths = FILTERS.baths === n ? 0 : n; }
-  if (t.dataset.filterRooms) { const n = Number(t.dataset.filterRooms); FILTERS.rooms = FILTERS.rooms === n ? 0 : n; }
-  if ("filtersReset" in t.dataset) Object.assign(FILTERS, { sort: null, minRating: 0, baths: 0, rooms: 0 });
-  if (currentView === "filtri") {
-    renderFilters(resultsSlug);
-    if (t.dataset.filterRating) animateRating(document.getElementById("filter-rating"), FILTERS.minRating);
-  } else if (currentView === "risultati") renderResults(resultsSlug);
-});
 document.getElementById("results-back").addEventListener("click", () => {
   if (openedResults) { openedResults = false; history.back(); }
   else location.hash = "home";
