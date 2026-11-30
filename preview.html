@@ -649,6 +649,9 @@ button.review-author:focus-visible { outline: 2px solid var(--primary); outline-
 .gallery-track::-webkit-scrollbar { display: none; }
 .gallery-track li { flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
 .gallery-track li { position: relative; overflow: hidden; }
+/* Scorrimento della galleria: foto vicine più piccole e trasparenti, immagine in parallasse dentro la cornice */
+.gallery-track.is-parallax li { border-radius: 25px; will-change: transform, opacity; }
+.gallery-track.is-parallax img.photo-fit { transform: translateX(var(--px, 0%)) scale(calc(var(--zoom, 1.04) * 1.15)); transform-origin: 50% 50%; will-change: transform; }
 .dots { display: flex; gap: var(--space-s); }
 .dots button {
   position: relative; width: 20px; height: 9px; padding: 0; border: 0; border-radius: 20px; cursor: pointer;
@@ -1490,10 +1493,25 @@ function renderGallery(id, start) {
       </div>
     </section>`;
   const track = document.getElementById("gallery-track");
-  requestAnimationFrame(() => { track.scrollLeft = galleryIndex * track.clientWidth; });
+  // Animazione dello scorrimento: d = distanza della foto dal centro (0 = al centro, ±1 = una foto più in là).
+  const parallax = !reduceMotion();
+  track.classList.toggle("is-parallax", parallax);
+  let ticking = false;
+  const paint = () => {
+    ticking = false;
+    const w = track.clientWidth || 1;
+    [...track.children].forEach((li, i) => {
+      const d = Math.max(-1, Math.min(1, (i * w - track.scrollLeft) / w)), a = Math.abs(d);
+      li.style.transform = `scale(${(1 - 0.08 * a).toFixed(3)})`;
+      li.style.opacity = (1 - 0.35 * a).toFixed(3);
+      li.firstElementChild.style.setProperty("--px", `${(-d * 7).toFixed(2)}%`);
+    });
+  };
+  requestAnimationFrame(() => { track.scrollLeft = galleryIndex * track.clientWidth; if (parallax) paint(); });
   track.addEventListener("scroll", () => {
     const i = Math.round(track.scrollLeft / track.clientWidth);
     if (i !== galleryIndex) setDot(i);
+    if (parallax && !ticking) { ticking = true; requestAnimationFrame(paint); }
   }, { passive: true });
   track.addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight") goToPhoto(galleryIndex + 1);
