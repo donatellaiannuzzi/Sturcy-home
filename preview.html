@@ -1075,6 +1075,14 @@ const homesById = {
   "torino-1":      { name: "Appartamento a Torino",      address: "Via Po 30, Torino",                 rating: 4, reviews: 10, photo: "assets/casa-torino-1.jpg",      crop: FRAME_CENTER },
   "torino-2":      { name: "Appartamento a San Salvario", address: "Via Nizza 45, Torino",             rating: 3, reviews: 7,  photo: "assets/casa-torino-2.jpg",      crop: FRAME_CENTER },
 };
+// Foto della casa dopo quella principale (dettaglio e galleria). Le case senza voce usano le foto di esempio di Figma.
+const HOME_EXTRA_PHOTOS = {
+  "roma-1":   ["assets/casa-roma-1-camera.jpg"],
+  "roma-2":   ["assets/casa-roma-2-bagno.jpg"],
+  "napoli-1": ["assets/casa-napoli-1-camera.jpg"],
+  "napoli-2": ["assets/casa-napoli-2-bagno-1.jpg", "assets/casa-napoli-2-bagno-2.jpg"],
+  "milano-navigli": ["assets/casa-milano-navigli-bagno.jpg"],
+};
 const cities = [
   { title: "Case a Roma",   ids: ["roma-1", "roma-2", "roma-moro", "roma-ostiense"] },
   { title: "Case a Napoli", ids: ["napoli-1", "napoli-2"] },
@@ -1395,7 +1403,7 @@ function renderDetail(id) {
     <ul class="detail-photos" aria-label="Foto della casa">
       ${h.photos ? h.photos.map((src, i) => `<li><img class="photo-fit" src="${src}" alt=""><button type="button" data-gallery="${i}" aria-label="Apri la foto ${i + 1} a schermo intero"></button></li>`).join("") : `
       <li>${photo1}<button type="button" data-gallery="0" aria-label="Apri la foto 1 a schermo intero"></button></li>
-      <li><img class="photo-fit" src="${d.extraPhoto}" alt="" style="${frameStyle(FRAME_STD)}"><button type="button" data-gallery="1" aria-label="Apri la foto 2 a schermo intero"></button></li>`}
+      ${(HOME_EXTRA_PHOTOS[id] || [d.extraPhoto]).map((src, i) => `<li><img class="photo-fit" src="${src}" alt="" style="${frameStyle(HOME_EXTRA_PHOTOS[id] ? FRAME_CENTER : FRAME_STD)}"><button type="button" data-gallery="${i + 1}" aria-label="Apri la foto ${i + 2} a schermo intero"></button></li>`).join("")}`}
     </ul>
 
     <div class="contrib">
@@ -1457,7 +1465,7 @@ function renderDetail(id) {
 
 // ---------- Galleria ----------
 // Foto della casa: quella della card, la seconda del dettaglio e la foto della galleria Figma.
-const galleryPhotos = (id) => homesById[id].photos || [homesById[id].photo, DETAIL_SAMPLE.extraPhoto, DETAIL_SAMPLE.galleryPhoto];
+const galleryPhotos = (id) => homesById[id].photos || (HOME_EXTRA_PHOTOS[id] ? [homesById[id].photo, ...HOME_EXTRA_PHOTOS[id]] : [homesById[id].photo, DETAIL_SAMPLE.extraPhoto, DETAIL_SAMPLE.galleryPhoto]);
 let galleryIndex = 0;
 
 function renderGallery(id, start) {
