@@ -1981,13 +1981,28 @@ function popInEl(el, delay = 0) {
   if (!el || reduceMotion()) return;
   el.animate(POP_IN_FRAMES, { duration: 300, delay, easing: "ease-out", fill: "backwards" });
 }
+// Sezione della Home in sequenza: titolo della sezione → foto → cuore → nome della casa → tutto il resto.
+// (Le card nei caroselli non si ingrandiscono oltre la loro misura: verrebbero tagliate.)
+function popInCity(section, base, box) {
+  const visible = (el) => { const r = el.getBoundingClientRect(); return r.width && r.right > box.left && r.left < box.right; };
+  const cards = [...section.querySelectorAll(".card")].filter(visible);
+  const run = (els, frames, step, dur = 280) => els.forEach((el, i) => el && el.animate(frames, { duration: dur, delay: base + step + i * 40, easing: "ease-out", fill: "backwards" }));
+  const rise = [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }];
+  run([section.querySelector("h2")], [{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "scale(1.02)", offset: 0.6 }, { opacity: 1, transform: "scale(1)" }], 0);
+  run(cards.map((c) => c.querySelector(".card-media")), [{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "scale(1)" }], 90, 320);
+  run(cards.map((c) => c.querySelector(".like")), [{ transform: "scale(0)" }, { transform: "scale(1.22)", offset: 0.6 }, { transform: "scale(1)" }], 200);
+  run(cards.map((c) => c.querySelector(".card-info h3")), rise, 290);
+  run(cards.map((c) => c.querySelector(".card-info p")), rise, 360);
+  run(cards.map((c) => c.querySelector(".card-info .rating")), rise, 410);
+}
 function popIn(root) {
   if (!root || reduceMotion()) return;
   const box = root.getBoundingClientRect();
+  let city = 0;
   [...root.querySelectorAll(POP_IN)]
     .filter((el) => { const r = el.getBoundingClientRect(); return r.width && r.bottom > box.top && r.top < box.bottom && r.right > box.left && r.left < box.right; })
     .slice(0, 10)
-    .forEach((el, i) => popInEl(el, i * 40));
+    .forEach((el, i) => el.matches(".city") ? popInCity(el, (city++) * 160, box) : popInEl(el, i * 40));
 }
 // Motion: le casette del voto si riempiono una dopo l'altra con effetto molla.
 function animateRating(row, value) {
