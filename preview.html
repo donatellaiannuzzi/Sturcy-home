@@ -1978,7 +1978,8 @@ document.addEventListener("click", (e) => {
   }
 }, true);
 // Pop quando le card appaiono: entrano piccole, si ingrandiscono un attimo e si assestano (una dopo l'altra).
-const POP_IN = ".city, .fav-list > .card, .review-card, .badge-card, .summary-card, .info-card, .earned-card, .contrib-card, .photo-item";   // nei caroselli si anima la riga intera, non la singola card
+// Solo elementi cliccabili (più le sezioni della Home): niente pop su card informative come bagni, camere, badge, dati personali e recensioni altrui.
+const POP_IN = ".city, .fav-list > .card, .summary-card, .my-review, .photo-item";   // nei caroselli si anima la riga intera, non la singola card
 const POP_IN_FRAMES = [{ transform: "scale(.92)", opacity: 0 }, { transform: "scale(1.03)", opacity: 1, offset: 0.6 }, { transform: "scale(1)", opacity: 1 }];
 function popInEl(el, delay = 0) {
   if (!el || reduceMotion()) return;
@@ -2013,11 +2014,10 @@ function animateRating(row, value) {
   const filled = [...row.querySelectorAll("button img")].slice(0, value);
   Motion.animate(filled, { scale: [0.5, 1] }, { type: "spring", stiffness: 520, damping: 16, delay: Motion.stagger(0.045) });
 }
-// GSAP: nella schermata Badge le barre di avanzamento si riempiono e i badge ottenuti entrano con un piccolo rimbalzo.
+// GSAP: nella schermata Badge le barre di avanzamento si riempiono.
 function animateBadges() {
   if (!window.gsap || reduceMotion()) return;
   gsap.from("#badge-list .progress-bar span", { width: 0, duration: 0.7, ease: "power2.out", stagger: 0.08 });   // al termine resta la larghezza reale
-  gsap.from("#badge-list .badge-card.is-unlocked img", { scale: 0.8, duration: 0.45, ease: "back.out(2)", stagger: 0.08, clearProps: "transform" });
 }
 
 // Profondità delle schermate: le tab della barra in basso sono il livello 0.
@@ -2230,7 +2230,6 @@ document.addEventListener("submit", (e) => {
   draft = { text: "", rates: {} };
   renderDetail(currentHome);
   document.getElementById("review-list").scrollIntoView({ behavior: "smooth", block: "start" });
-  popInEl(document.querySelector("#review-list > li"), 150);   // la recensione appena pubblicata entra con il pop
   toast(!wasDone && pb.progress() >= pb.goal ? "Badge sbloccato: Prima voce" : "Recensione pubblicata");
 });
 
