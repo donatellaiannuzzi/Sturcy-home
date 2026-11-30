@@ -226,7 +226,7 @@ input:focus::placeholder, textarea:focus::placeholder { color: transparent !impo
 .badge-head h2 { margin: 0; }
 .badge-progress { display: flex; align-items: center; gap: 8px; }
 .progress-bar { position: relative; width: 90px; height: 5px; border-radius: 5px; background: var(--on-primary); overflow: hidden; }
-.progress-bar span { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--primary); transition: width .3s ease; }
+.progress-bar span { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--primary); }   /* riempimento animato con GSAP */
 .badge-progress .t-label-small { width: 19px; text-align: center; white-space: nowrap; }
 .badge-info { margin: 0; padding: var(--space-m) 0; }
 
@@ -717,6 +717,31 @@ button.review-author:focus-visible { outline: 2px solid var(--primary); outline-
 .like:active { transform: scale(.92); }
 .like:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
+/* ---------- Animazioni ---------- */
+/* CSS: "pop" del cuore e dei voti, numero dei voti che sale */
+@keyframes sturcy-pop { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+.like.is-popping, .vote-icon.is-popping { animation: sturcy-pop .28s cubic-bezier(.3, .7, .4, 1.4); }
+@keyframes sturcy-count { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+.vote .is-bumping { display: inline-block; animation: sturcy-count .22s ease-out; }
+/* View Transitions API: passaggio tra schermate (avanti da destra, indietro da sinistra; tab senza animazione) */
+.screen:not([hidden]) { view-transition-name: sturcy-screen; }
+.screen:not([hidden]) + .detail-top { view-transition-name: sturcy-topbar; }
+::view-transition-old(root), ::view-transition-new(root), ::view-transition-group(sturcy-screen) { animation: none; }
+::view-transition-group(sturcy-screen) { overflow: clip; }   /* la schermata scorre solo dentro il telefono */
+@keyframes vt-in-right  { from { transform: translateX(40px); opacity: 0; } }
+@keyframes vt-in-left   { from { transform: translateX(-40px); opacity: 0; } }
+@keyframes vt-out-left  { to { transform: translateX(-40px); opacity: 0; } }
+@keyframes vt-out-right { to { transform: translateX(40px); opacity: 0; } }
+html[data-nav="forward"]::view-transition-new(sturcy-screen), html[data-nav="forward"]::view-transition-new(sturcy-topbar) { animation: vt-in-right .26s ease-out both; }
+html[data-nav="forward"]::view-transition-old(sturcy-screen), html[data-nav="forward"]::view-transition-old(sturcy-topbar) { animation: vt-out-left .26s ease-out both; }
+html[data-nav="back"]::view-transition-new(sturcy-screen), html[data-nav="back"]::view-transition-new(sturcy-topbar) { animation: vt-in-left .26s ease-out both; }
+html[data-nav="back"]::view-transition-old(sturcy-screen), html[data-nav="back"]::view-transition-old(sturcy-topbar) { animation: vt-out-right .26s ease-out both; }
+html[data-nav="none"]::view-transition-old(*), html[data-nav="none"]::view-transition-new(*), html[data-nav="none"]::view-transition-group(*) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .like.is-popping, .vote-icon.is-popping, .vote .is-bumping { animation: none; }
+  ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation: none !important; }
+}
+
 .card-info { width: 253px; display: flex; flex-direction: column; gap: var(--space-s); }
 .card-info h3, .card-info p { margin: 0; }
 .card-info h3 { height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1037,6 +1062,9 @@ button.review-author:focus-visible { outline: 2px solid var(--primary); outline-
   </div>
 </div>
 
+<!-- Librerie di animazione (incluse nel progetto, cartella vendor/) -->
+<script src="vendor/gsap/gsap.min.js"></script>
+<script src="vendor/motion/motion.js"></script>
 <script>
 // ---------- Dati di esempio (dai frame Figma) ----------
 // "crop" riproduce il ritaglio dell'immagine impostato in Figma per la card piccola (285×165).
@@ -1427,6 +1455,8 @@ function renderDetail(id) {
       </div>`}
     </section>`}`;
 }
+// AutoAnimate sulla lista delle recensioni, che viene ricreata a ogni apertura del dettaglio.
+{ const base = renderDetail; renderDetail = function (id) { base(id); window.sturcyAutoAnimate?.(document.getElementById("review-list")); }; }
 
 // ---------- Galleria ----------
 // Foto della casa: quella della card, la seconda del dettaglio e la foto della galleria Figma.
@@ -1892,7 +1922,7 @@ function show(view) {
     if (img.dataset.on) img.src = active ? img.dataset.on : img.dataset.off;
   });
   if (view === "preferiti") renderFavorites();
-  if (view === "badge") renderBadges();
+  if (view === "badge") { renderBadges(); animateBadges(); }
   if (view === "profilo") renderProfile();
   if (view === "mie-case") renderMyHomes();
   if (view === "mie-recensioni") renderMyReviews();
@@ -1902,13 +1932,47 @@ function show(view) {
     if (el) requestAnimationFrame(() => el.scrollIntoView({ block: "center" }));   // solo scorrimento, nessun bordo
   }
 }
-const route = () => show(location.hash.slice(1) || "home");
+// Profondità delle schermate: le tab della barra in basso sono il livello 0.
+const VIEW_DEPTH = { "risultati": 1, "mie-case": 1, "mie-recensioni": 1, "dettaglio": 2, "galleria": 3, "mappa": 3, "utente": 3 };
+const viewDepth = (v) => (v === "aggiungi" && editingId) ? 3 : (VIEW_DEPTH[v] || 0);
+const route = () => {
+  const target = location.hash.slice(1) || "home";
+  const from = currentView;
+  if (!from || !document.startViewTransition || reduceMotion()) { show(target); return; }
+  // View Transitions API: avanti entra da destra, indietro da sinistra, tra le tab nessuna animazione.
+  document.startViewTransition(() => {
+    show(target);
+    const a = viewDepth(from), b = viewDepth(currentView);
+    document.documentElement.dataset.nav = from === currentView || a === b ? "none" : b > a ? "forward" : "back";
+  });
+};
 window.addEventListener("hashchange", route);
 route();
 
 // ---------- Toast ----------
 // Nessun messaggio a comparsa dopo le azioni (richiesta dell'utente): la funzione resta ma non mostra nulla.
 function toast() {}
+
+// ---------- Animazioni ----------
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// CSS: riavvia un'animazione sull'elemento (anche toccando più volte di fila).
+function playAnim(el, cls) {
+  if (!el) return;
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  el.addEventListener("animationend", () => el.classList.remove(cls), { once: true });
+}
+// Motion: le casette del voto si riempiono una dopo l'altra con effetto molla.
+function animateRating(row, value) {
+  if (!window.Motion || reduceMotion() || !value) return;
+  const filled = [...row.querySelectorAll("button img")].slice(0, value);
+  Motion.animate(filled, { scale: [0.5, 1] }, { type: "spring", stiffness: 520, damping: 16, delay: Motion.stagger(0.045) });
+}
+// GSAP: nella schermata Badge le barre di avanzamento si riempiono e i badge ottenuti entrano con un piccolo rimbalzo.
+function animateBadges() {
+  if (!window.gsap || reduceMotion()) return;
+  gsap.from("#badge-list .progress-bar span", { width: 0, duration: 0.7, ease: "power2.out", stagger: 0.08 });   // al termine resta la larghezza reale
+  gsap.from("#badge-list .badge-card.is-unlocked img", { scale: 0.8, duration: 0.45, ease: "back.out(2)", stagger: 0.08, clearProps: "transform" });
+}
 
 // ---------- Interazioni ----------
 document.addEventListener("click", (e) => {
@@ -1923,7 +1987,12 @@ document.addEventListener("click", (e) => {
       b.setAttribute("aria-pressed", on);
       b.setAttribute("aria-label", on ? "Rimuovi dai preferiti" : "Aggiungi ai preferiti");
     });
-    if (!on && likeBtn.closest('[data-view="preferiti"]')) renderFavorites();
+    playAnim(likeBtn, "is-popping");
+    if (!on && likeBtn.closest('[data-view="preferiti"]')) {
+      // la card esce dalla lista e le altre si richiudono (AutoAnimate); se era l'ultima compare lo stato vuoto
+      likeBtn.closest("li").remove();
+      if (!document.querySelector("#fav-list > li")) renderFavorites();
+    }
     if (!apripistaBefore && liked.size >= 3) toast("Badge sbloccato: Apripista");
     else toast(on ? "Aggiunta ai preferiti" : "Rimossa dai preferiti");
     return;
@@ -1945,7 +2014,10 @@ document.addEventListener("click", (e) => {
   if (rm) {
     const i = Number(rm.dataset.removePhoto);
     addDraft.photos.splice(i, 1);
-    renderPhotoList();
+    // tolgo solo la foto toccata (AutoAnimate richiude la lista) e rinumero le altre
+    rm.closest("li").remove();
+    document.querySelectorAll("#photo-list [data-remove-photo]").forEach((b, n) => { b.dataset.removePhoto = n; b.setAttribute("aria-label", `Rimuovi foto ${n + 1}`); b.previousElementSibling.alt = `Foto ${n + 1}`; });
+    updateAddButtons();
     return;
   }
   const r2 = e.target.closest("[data-rate2]");
@@ -1959,6 +2031,7 @@ document.addEventListener("click", (e) => {
       btn.firstElementChild.src = `assets/${n <= value ? "rating-full" : "rating-empty"}.svg`;
     });
     document.querySelector(`[data-score="${label}"]`).textContent = `${value}\\5`;
+    animateRating(r2.parentElement, value);
     updateAddButtons();
     return;
   }
@@ -2001,10 +2074,11 @@ document.addEventListener("click", (e) => {
       const i = list.findIndex((r) => r.id === revId);
       if (i < 0) return;
       list.splice(i, 1);
+      // la card della recensione esce e la lista si richiude (AutoAnimate), poi si aggiornano i conteggi
+      const card = document.getElementById(`rev-${revId}`);
       const scr = document.querySelector('[data-view="dettaglio"]');
-      const y = scr.scrollTop;
-      renderDetail(homeId);
-      scr.scrollTop = y;
+      const refresh = () => { const y = scr.scrollTop; renderDetail(homeId); scr.scrollTop = y; };
+      if (card && window.sturcyAutoAnimate && !reduceMotion()) { card.remove(); setTimeout(refresh, 300); } else refresh();
       toast("Recensione eliminata");
     });
     return;
@@ -2021,8 +2095,12 @@ document.addEventListener("click", (e) => {
     if (!wasDone && n >= occhio.goal) toast("Badge sbloccato: Occhio utile");
     else if (vote.dataset.vote === "up" && !current && n < occhio.goal) toast(`Voto "Utile" dato: ${n} su ${occhio.goal} per Occhio utile`);
     const y = document.querySelector('[data-view="dettaglio"]').scrollTop;
+    const countsBefore = [...document.querySelectorAll(`[data-key="${key}"]`)].map((b) => b.querySelector(".t-label-small").textContent);
     renderDetail(currentHome);
     document.querySelector('[data-view="dettaglio"]').scrollTop = y;
+    const after = [...document.querySelectorAll(`[data-key="${key}"]`)];
+    if (!current) playAnim(after.find((b) => b.dataset.vote === vote.dataset.vote)?.querySelector(".vote-icon"), "is-popping");
+    after.forEach((b, i) => { const c = b.querySelector(".t-label-small"); if (c.textContent !== countsBefore[i]) playAnim(c, "is-bumping"); });
     return;
   }
   const rate = e.target.closest("[data-rate]");
@@ -2038,6 +2116,7 @@ document.addEventListener("click", (e) => {
       btn.setAttribute("aria-pressed", n === value);
       btn.firstElementChild.src = `assets/${n <= value ? "rating-full" : "rating-empty"}.svg`;
     });
+    animateRating(rate.parentElement, value);
     document.getElementById("review-submit").classList.toggle("is-ready", draftReady());
     return;
   }
@@ -2231,6 +2310,13 @@ document.getElementById("results-back").addEventListener("click", () => {
   if (openedResults) { openedResults = false; history.back(); }
   else location.hash = "home";
 });
+</script>
+<!-- AutoAnimate: anima le liste quando un elemento viene tolto -->
+<script type="module">
+  import autoAnimate from "./vendor/auto-animate/auto-animate.min.js";
+  window.sturcyAutoAnimate = (el) => { if (el && !el.dataset.aa) { el.dataset.aa = "1"; autoAnimate(el, { duration: 250, easing: "ease-out", disrespectUserMotionPreference: false }); } };
+  ["fav-list", "photo-list"].forEach((id) => window.sturcyAutoAnimate(document.getElementById(id)));
+  window.sturcyAutoAnimate(document.getElementById("review-list"));
 </script>
 </body>
 </html>
