@@ -715,7 +715,12 @@ button.review-author:focus-visible { outline: 2px solid var(--primary); outline-
 /* ---------- Animazioni ---------- */
 /* CSS: "pop" del cuore e dei voti, numero dei voti che sale */
 @keyframes sturcy-pop { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
-.like.is-popping, .vote-icon.is-popping { animation: sturcy-pop .28s cubic-bezier(.3, .7, .4, 1.4); }
+.like.is-popping, .vote-icon.is-popping, .is-popping { animation: sturcy-pop .28s cubic-bezier(.3, .7, .4, 1.4); }
+/* stesso "pop" del cuore, più leggero sugli elementi grandi */
+@keyframes sturcy-pop-m { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes sturcy-pop-l { 0% { transform: scale(1); } 40% { transform: scale(1.03); } 100% { transform: scale(1); } }
+.is-popping-m { animation: sturcy-pop-m .28s cubic-bezier(.3, .7, .4, 1.4); }
+.is-popping-l { animation: sturcy-pop-l .28s cubic-bezier(.3, .7, .4, 1.4); }
 @keyframes sturcy-count { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
 .vote .is-bumping { display: inline-block; animation: sturcy-count .22s ease-out; }
 /* View Transitions API: passaggio tra schermate (avanti da destra, indietro da sinistra; tab senza animazione) */
@@ -733,7 +738,7 @@ html[data-nav="back"]::view-transition-new(sturcy-screen), html[data-nav="back"]
 html[data-nav="back"]::view-transition-old(sturcy-screen), html[data-nav="back"]::view-transition-old(sturcy-topbar) { animation: vt-out-right .26s ease-out both; }
 html[data-nav="none"]::view-transition-old(*), html[data-nav="none"]::view-transition-new(*), html[data-nav="none"]::view-transition-group(*) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .like.is-popping, .vote-icon.is-popping, .vote .is-bumping { animation: none; }
+  .like.is-popping, .vote-icon.is-popping, .vote .is-bumping, .is-popping, .is-popping-m, .is-popping-l { animation: none; }
   ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation: none !important; }
 }
 
@@ -1955,6 +1960,22 @@ function playAnim(el, cls) {
   el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
   el.addEventListener("animationend", () => el.classList.remove(cls), { once: true });
 }
+// Stesso "pop" del cuore su tutti gli elementi cliccabili: pieno sulle icone, più leggero su bottoni e card grandi.
+const POP_TARGETS = [
+  [".nav [data-tab], .back-btn, .top-edit, .edit-btn, .search-close, .map-close, .review-delete", "img", "is-popping"],
+  [".photo-remove", null, "is-popping"],
+  [".btn", null, "is-popping-m"],
+  [".submit-btn, .summary-card, .search-open, .upload-btn", null, "is-popping-l"],
+];
+document.addEventListener("click", (e) => {
+  for (const [sel, inner, cls] of POP_TARGETS) {
+    const el = e.target.closest(sel);
+    if (!el) continue;
+    if (el.disabled || el.classList.contains("btn--disabled")) return;   // i bottoni disattivati non si muovono
+    playAnim(inner ? el.querySelector(inner) : el, cls);
+    return;
+  }
+}, true);
 // Motion: le casette del voto si riempiono una dopo l'altra con effetto molla.
 function animateRating(row, value) {
   if (!window.Motion || reduceMotion() || !value) return;
