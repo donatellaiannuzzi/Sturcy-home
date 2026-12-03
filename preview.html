@@ -511,8 +511,8 @@ button.contrib-card:focus-visible { outline: 2px solid var(--primary); outline-o
 /* La barra segue la sua schermata nel codice: visibile solo quando quella schermata è aperta */
 .screen[hidden] + .detail-top { display: none; }
 .detail-top {
-  position: absolute; top: 47px; left: 0; right: 0; z-index: 3;
-  height: 38px; padding: 6px 9px 0 9px;              /* top bar Figma: icone a y 53, freccia a x 9, penna a x 350 */
+  position: absolute; top: 46px; left: 0; right: 0; z-index: 3;   /* 1px sopra la status bar: nessuna fessura tra le due */
+  height: 39px; padding: 7px 9px 0 9px;              /* top bar Figma: icone a y 53, freccia a x 9, penna a x 350 */
   display: flex; align-items: flex-start;
   background: var(--surface);
 }
@@ -664,6 +664,8 @@ button.review-author:focus-visible { outline: 2px solid var(--primary); outline-
 .phone.no-nav .screen { padding-bottom: 0; }
 .phone.no-nav .home-indicator { margin-top: auto; }
 .status-bar, .home-indicator { position: relative; z-index: 2; }
+/* status bar piena + 1px sotto: in Safari, a mezzo pixel, il contenuto che scorre non affiora mai come una linea */
+.status-bar { background: var(--surface); box-shadow: 0 1px 0 var(--surface); }
 
 /* ---------- Mappa a tutto schermo (Figma: Map view) ---------- */
 .map-open { all: unset; position: absolute; inset: 0; cursor: pointer; border-radius: 25px; }
