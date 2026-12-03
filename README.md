@@ -15,9 +15,26 @@ Prototipo dell'app costruito dal design system Figma "Sturcy Home".
 - assets/             immagini e icone esportate da Figma
 - preview.html        versione per il link condivisibile (generata da build-preview.py)
 
-## Mappa
-La mappa a tutto schermo è la mappa statica del design: si può trascinare e ingrandire,
-con la mascotte Sturcy al centro. Non usa servizi esterni né chiavi.
+## Mappa Google Maps (su più computer)
+La mappa a tutto schermo usa Google Maps con la mascotte Sturcy. La chiave NON è su GitHub
+(il repository è pubblico): ogni computer ha il suo file `config.js`, escluso da `.gitignore`.
+
+Una sola volta, in Google Cloud (https://console.cloud.google.com/google/maps-apis):
+1. Abilita "Maps JavaScript API" e la fatturazione (c'è una quota gratuita mensile).
+2. Crea una chiave API e limitala:
+   - Referrer HTTP: `http://localhost:8000/*` e `http://127.0.0.1:8000/*`
+     (localhost è uguale su ogni computer: la stessa chiave funziona su tutti)
+   - API: solo "Maps JavaScript API".
+
+Su OGNI computer:
+1. `git clone https://github.com/donatellaiannuzzi/Sturcy-home.git` (oppure `git pull` se c'è già)
+2. Copia `config.example.js` in `config.js` e incolla la chiave al posto di `INSERISCI_QUI_LA_TUA_CHIAVE`
+   (passa la chiave all'altro computer in modo privato, non via GitHub né in chat pubbliche).
+3. Nella cartella: `python3 -m http.server 8000` e apri http://localhost:8000 (proprio la porta 8000).
+4. Apri una casa e tocca il riquadro "Dove si trova?": si apre la mappa Google.
+
+Se compare la mappa statica: apri la console del browser, il messaggio "[Sturcy]" dice cosa controllare.
+Nel link di anteprima di claude.ai la mappa resta statica (lì Google è bloccato).
 
 ## Pubblicarlo online (link visibile a tutti)
 1. Crea un account gratuito su https://app.netlify.com/drop
