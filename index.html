@@ -674,11 +674,7 @@ button.review-author:focus-visible { outline: 2px solid var(--primary); outline-
 .map-open { all: unset; position: absolute; inset: 0; cursor: pointer; border-radius: 25px; }
 .map-open:focus-visible { outline: 3px solid var(--secondary); outline-offset: -3px; }
 .screen--map { position: absolute; inset: 0; z-index: 1; padding: 0; overflow: hidden; background: #eef0ea; }
-.map-layer { position: absolute; inset: 0; isolation: isolate; }   /* la mappa resta sotto la card */
-.live-map { position: absolute; inset: 0; background: #eef0ea; }
-.map-mascot { background: none; border: 0; }
-.map-mascot img { display: block; width: 65px; height: 65px; }
-.live-map .leaflet-bottom.leaflet-right .leaflet-control-attribution { margin: 0 26px 30px 0; padding: 2px 8px; border-radius: 10px; font: 10px/1.4 var(--font); background: rgba(252, 248, 245, .9); color: var(--primary); }   /* crediti obbligatori, sopra l'angolo del telefono */
+.map-layer { position: absolute; inset: 0; }
 .map-layer iframe { width: 100%; height: 100%; border: 0; display: block; }
 /* Mappa statica trascinabile: usata quando Google Maps non può essere incorporata */
 .map-canvas { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -1059,6 +1055,8 @@ button.review-author:focus-visible { outline: 2px solid var(--primary); outline-
   </div>
 </div>
 
+<!-- Chiave Google Maps: file personale di ogni computer, escluso da GitHub e dal link di anteprima -->
+<script src="config.js"></script>
 <!-- Librerie di animazione (incluse nel progetto, cartella vendor/) -->
 <script src="vendor/gsap/gsap.min.js"></script>
 <script src="vendor/motion/motion.js"></script>
@@ -1546,13 +1544,14 @@ HOME_MAPS["napoli-1"] = "assets/mappa-sedile-di-porto.png";
 const CITY_MAPS = { roma: HOME_MAPS["roma-1"], napoli: HOME_MAPS["napoli-1"], milano: HOME_MAPS["milano-1"], torino: HOME_MAPS["torino-1"] };
 const mapFor = (id) => HOME_MAPS[id] || CITY_MAPS[cityOf(homesById[id]).toLowerCase()] || DETAIL_SAMPLE.map;
 
-// ---------- Mappa reale a tutto schermo: Leaflet + OpenStreetMap ----------
-// Nessuna chiave e nessun account: Leaflet è incluso nel progetto (vendor/leaflet), la cartografia è OpenStreetMap
-// in stile chiaro (CARTO). Mappa statica della casa come ripiego se la casa non ha coordinate, se la mappa non si
-// carica entro 8 secondi (rete lenta o assente) e nel link di claude.ai (che blocca le mappe esterne).
-let mapMode = (window.STURCY_MAP_STATIC || /mappa=statica/.test(location.search)) ? "static" : "osm";
-const MAP_TILES = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
-const MAP_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>';
+// ---------- Google Maps (mappa a tutto schermo) ----------
+// La chiave sta in config.js, un file che ogni computer tiene per sé (escluso da GitHub, il repository è pubblico).
+// Senza chiave, se Google la rifiuta, senza rete o nel link di claude.ai: mappa statica della casa.
+const MAPS_CFG = window.STURCY_CONFIG || {};
+const MAPS_KEY_PLACEHOLDER = "INSERISCI_QUI_LA_TUA_CHIAVE";
+const hasMapsKey = typeof MAPS_CFG.mapsApiKey === "string" && MAPS_CFG.mapsApiKey.trim() !== "" && MAPS_CFG.mapsApiKey !== MAPS_KEY_PLACEHOLDER;
+let mapMode = (window.STURCY_MAP_STATIC || /mappa=statica/.test(location.search) || !hasMapsKey) ? "static" : "google";
+if (!hasMapsKey && !window.STURCY_MAP_STATIC) console.info("[Sturcy] Mappa statica: manca la chiave Google Maps in config.js (vedi README).");
 
 // Coordinate delle case di prova (approssimate sull'indirizzo). Le case senza coordinate usano la mappa statica.
 const HOME_COORDS = {
@@ -1569,34 +1568,33 @@ const HOME_COORDS = {
   "torino-2":       { lat: 45.0560, lng: 7.6800 },   // Via Nizza 45, Torino
 };
 
-// Carica Leaflet (script e stile) solo alla prima apertura della mappa.
-let leafletReady = null;
-function loadLeaflet() {
-  if (window.L) return Promise.resolve(window.L);
-  if (leafletReady) return leafletReady;
-  leafletReady = new Promise((resolve, reject) => {
-    const css = document.createElement("link");
-    css.rel = "stylesheet"; css.href = "vendor/leaflet/leaflet.css";
-    document.head.appendChild(css);
-    const js = document.createElement("script");
-    js.src = "vendor/leaflet/leaflet.js";
-    js.onload = () => window.L ? resolve(window.L) : reject(new Error("Leaflet non disponibile"));
-    js.onerror = () => { leafletReady = null; reject(new Error("Leaflet non caricato")); };
-    document.head.appendChild(js);
+// Caricatore ufficiale di Google ("dynamic library import"): lo script parte solo alla prima apertura della mappa.
+let mapsBootstrapped = false;
+function bootstrapGoogleMaps() {
+  if (mapsBootstrapped) return;
+  mapsBootstrapped = true;
+  (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({
+    key: MAPS_CFG.mapsApiKey, v: "weekly", language: "it", region: "IT",
   });
-  return leafletReady;
 }
+// Se Google rifiuta la chiave (indirizzo non autorizzato, API non attiva, fatturazione…) si torna alla mappa statica.
+window.gm_authFailure = () => {
+  mapMode = "static";
+  console.warn("[Sturcy] Google Maps ha rifiutato la chiave per " + location.origin + ". Controlla in Google Cloud: 1) 'Maps JavaScript API' abilitata; 2) tra i referrer HTTP della chiave c'è " + location.origin + "/*; 3) fatturazione attiva sul progetto. Il nome esatto dell'errore è nel messaggio di Google qui sopra.");
+  if (currentView === "mappa") renderStaticMap(currentHome);
+};
 
-let mapRenderToken = 0, liveMap = null;
+let mapRenderToken = 0;
 function renderMap(id) {
   const h = homesById[id];
   document.getElementById("map-title").textContent = h.name;
   document.getElementById("map-address").textContent = h.address;
   const token = ++mapRenderToken;
-  if (liveMap) { liveMap.remove(); liveMap = null; }
-  if (mapMode === "osm" && HOME_COORDS[id]) {
-    renderLiveMap(id, token).catch((err) => {
-      console.warn("[Sturcy] Mappa OpenStreetMap non disponibile, uso la mappa statica:", err && err.message);
+  if (mapMode === "google" && HOME_COORDS[id]) {
+    // se Google non risponde entro 8 secondi (rete lenta o bloccata) si passa alla mappa statica
+    const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("Google Maps non ha risposto entro 8 secondi")), 8000));
+    Promise.race([renderGoogleMap(id, token), timeout]).catch((err) => {
+      console.warn("[Sturcy] Google Maps non disponibile, uso la mappa statica:", err && err.message);
       if (token === mapRenderToken && currentView === "mappa") renderStaticMap(id);
     });
     return;
@@ -1604,31 +1602,25 @@ function renderMap(id) {
   renderStaticMap(id);
 }
 
-async function renderLiveMap(id, token) {
-  const L = await loadLeaflet();
-  if (token !== mapRenderToken || currentView !== "mappa") return;
+async function renderGoogleMap(id, token) {
+  bootstrapGoogleMaps();
+  const [{ Map }, { AdvancedMarkerElement }] = await Promise.all([google.maps.importLibrary("maps"), google.maps.importLibrary("marker")]);
+  if (token !== mapRenderToken || currentView !== "mappa" || mapMode !== "google") return;
   const pos = HOME_COORDS[id];
   const layer = document.getElementById("map-layer");
   layer.innerHTML = "";
   const el = document.createElement("div");
-  el.className = "live-map";
+  el.style.cssText = "position:absolute;inset:0;";
   layer.appendChild(el);
-  const map = L.map(el, { center: [pos.lat, pos.lng], zoom: 16, zoomControl: false, attributionControl: true });
-  liveMap = map;
-  const tiles = L.tileLayer(MAP_TILES, { subdomains: "abcd", maxZoom: 19, attribution: MAP_ATTRIBUTION }).addTo(map);
-  // se nessun riquadro della mappa arriva entro 8 secondi (rete lenta o bloccata) si passa alla mappa statica
-  let loaded = false;
-  tiles.on("tileload", () => { loaded = true; });
-  setTimeout(() => {
-    if (loaded || liveMap !== map || token !== mapRenderToken || currentView !== "mappa") return;
-    console.warn("[Sturcy] La mappa OpenStreetMap non ha risposto entro 8 secondi: uso la mappa statica.");
-    map.remove(); liveMap = null; renderStaticMap(id);
-  }, 8000);
+  const map = new Map(el, {
+    center: pos, zoom: 16, mapId: MAPS_CFG.mapId || "DEMO_MAP_ID",
+    disableDefaultUI: true, gestureHandling: "greedy", clickableIcons: false, backgroundColor: "#eef0ea",
+  });
   // Mascotte Sturcy (65px) centrata sul punto, come nella mappa statica.
-  L.marker([pos.lat, pos.lng], {
-    title: homesById[id].address, keyboard: false,
-    icon: L.divIcon({ className: "map-mascot", html: '<img src="assets/mappa-pin-grande.svg" alt="" width="65" height="65">', iconSize: [65, 65], iconAnchor: [32.5, 32.5] }),
-  }).addTo(map);
+  const pin = document.createElement("img");
+  pin.src = "assets/mappa-pin-grande.svg"; pin.alt = ""; pin.width = 65; pin.height = 65;
+  pin.style.cssText = "display:block;width:65px;height:65px;transform:translateY(50%);";
+  new AdvancedMarkerElement({ map, position: pos, content: pin, title: homesById[id].address });
 }
 
 function renderStaticMap(id) {
